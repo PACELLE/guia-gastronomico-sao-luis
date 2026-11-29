@@ -1,9 +1,9 @@
 // Consultas ao banco sobre avaliações (RF07).
 // Todas usam parâmetros ($1, $2...): nunca montam SQL com texto digitado (RNF02).
-const { consultar } = require('../db');
+const db = require('../db');
 
 async function estabelecimentoExiste(id) {
-  const resultado = await consultar('SELECT id FROM estabelecimentos WHERE id = $1', [id]);
+  const resultado = await db.consultar('SELECT id FROM estabelecimentos WHERE id = $1', [id]);
   return resultado.rows.length > 0;
 }
 
@@ -17,7 +17,7 @@ async function criar({ usuarioId, estabelecimentoId, nota, comentario }) {
   }
 
   try {
-    const resultado = await consultar(
+    const resultado = await db.consultar(
       `INSERT INTO avaliacoes (usuario_id, estabelecimento_id, nota, comentario)
        VALUES ($1, $2, $3, $4)
        RETURNING id, usuario_id, estabelecimento_id, nota, comentario, data`,
