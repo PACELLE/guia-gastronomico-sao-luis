@@ -80,6 +80,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 |---|---|
 | `GET /api/estabelecimentos?busca=&categoria=` | Lista os estabelecimentos, com busca por parte do nome (sem diferenciar maiúsculas e minúsculas) e filtro por categoria. Devolve nome, categoria, nota média e total de avaliações |
 | `GET /api/estabelecimentos/:id` | Detalhes de um estabelecimento e suas avaliações. Id inexistente responde `404` com "Estabelecimento não encontrado" |
+| `POST /api/usuarios` | Cria uma conta (RF05) com `nome`, `email`, `senha` e `confirmarSenha`. Sucesso: `201` "Conta criada. Faça login.". E-mail repetido: `409` "E-mail já cadastrado". Dados inválidos (senha com menos de 6 caracteres, senhas diferentes...): `400` com a mensagem de cada campo. A senha é guardada só como hash bcrypt (custo 10) |
 | `GET /api/saude` | Teste rápido: confirma que o servidor está no ar |
 
 ## Estrutura de pastas
