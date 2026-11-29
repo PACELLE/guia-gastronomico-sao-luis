@@ -28,6 +28,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     botaoEnviar.disabled = desabilitado;
   }
 
+  const urlLogin = idDoEstabelecimento
+    ? `login.html?retorno=${encodeURIComponent(`avaliar.html?id=${idDoEstabelecimento}`)}`
+    : 'login.html';
+
+  const linkLoginAviso = avisoLogin ? avisoLogin.querySelector('a') : null;
+  if (linkLoginAviso) {
+    linkLoginAviso.href = urlLogin;
+  }
+
   if (idDoEstabelecimento) {
     const enderecoDosDetalhes = `estabelecimentos.html?id=${encodeURIComponent(idDoEstabelecimento)}`;
     document.querySelectorAll('a[data-detalhes]').forEach((link) => {
@@ -38,17 +47,20 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
   }
 
+  // Mantém o formulário bloqueado até confirmar sessão e estabelecimento.
+  definirFormularioDesabilitado(true);
+
   // Confere a sessão: sem login, leva para a tela de login (RF07).
   try {
     const respSessao = await fetch('/api/auth/sessao');
     if (respSessao.status === 401) {
-      window.location.href = 'login.html';
+      window.location.href = urlLogin;
       return;
     }
     if (respSessao.ok) {
       const dadosSessao = await respSessao.json();
       if (!dadosSessao.usuario) {
-        window.location.href = 'login.html';
+        window.location.href = urlLogin;
         return;
       }
     } else {
@@ -61,7 +73,6 @@ document.addEventListener('DOMContentLoaded', async () => {
   if (!idDoEstabelecimento) {
     nomeEstabelecimento.textContent = 'Nenhum selecionado';
     mostrarMensagem('Nenhum estabelecimento selecionado para avaliar.', 'erro');
-    definirFormularioDesabilitado(true);
     if (linkVoltar) {
       linkVoltar.href = 'index.html';
       linkVoltar.textContent = 'Voltar para a lista';
@@ -75,7 +86,6 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (respLocal.status === 404) {
       nomeEstabelecimento.textContent = 'Não encontrado';
       mostrarMensagem('Estabelecimento não encontrado.', 'erro');
-      definirFormularioDesabilitado(true);
       return;
     }
     if (!respLocal.ok) {
@@ -84,6 +94,7 @@ document.addEventListener('DOMContentLoaded', async () => {
     const local = await respLocal.json();
     nomeEstabelecimento.textContent = local.nome;
     document.title = `Avaliar ${local.nome} - Guia Gastronômico de São Luís`;
+    definirFormularioDesabilitado(false);
   } catch (_) {
     nomeEstabelecimento.textContent = 'Não foi possível carregar';
     mostrarMensagem('Não foi possível carregar o estabelecimento. Tente novamente.', 'erro');
@@ -118,7 +129,7 @@ document.addEventListener('DOMContentLoaded', async () => {
       });
 
       if (resposta.status === 401) {
-        window.location.href = 'login.html';
+        window.location.href = urlLogin;
         return;
       }
 

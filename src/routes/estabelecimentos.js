@@ -44,7 +44,7 @@ router.get('/:id', async (req, res) => {
 // POST /api/estabelecimentos/:id/avaliacoes  (RF07)
 router.post('/:id/avaliacoes', async (req, res) => {
   try {
-    const usuarioId = req.session?.usuario?.id ?? req.session?.usuarioId;
+    const usuarioId = req.session?.usuario?.id;
     if (!usuarioId) {
       return res.status(401).json({ erro: 'Faça login para avaliar um estabelecimento.' });
     }
