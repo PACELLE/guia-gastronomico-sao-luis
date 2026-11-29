@@ -71,7 +71,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03 | Funcionando |
 | Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF11 | Funcionando (a nota média e a lista de avaliações já aparecem) |
 | Login | `public/login.html` | RF06 | Protótipo (sem lógica) |
-| Cadastro | `public/cadastro.html` | RF05 | Protótipo (sem lógica) |
+| Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html` | RF07 | Protótipo (sem lógica) |
 
 ## API
@@ -87,7 +87,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 
 ```
 public/        páginas HTML, CSS e JavaScript do navegador
-  js/          lista.js (RF01, RF02, RF03), detalhes.js (RF04), formatar.js
+  js/          lista.js (RF01, RF02, RF03), detalhes.js (RF04), cadastro.js (RF05), formatar.js
 src/
   server.js    servidor Express
   db.js        conexão com o PostgreSQL
