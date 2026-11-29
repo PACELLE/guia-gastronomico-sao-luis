@@ -5,6 +5,7 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   try {
     const resposta = await fetch('/api/auth/sessao');
+    if (!resposta.ok) return;
     const dados = await resposta.json();
 
     if (!dados.usuario) {
@@ -13,15 +14,30 @@ document.addEventListener('DOMContentLoaded', async () => {
 
     const primeiroNome = dados.usuario.nome.trim().split(/\s+/)[0];
 
-    nav.innerHTML = `
-      <a href="index.html">Início</a>
-      <span>Olá, ${primeiroNome}</span>
-      <button type="button" id="btn-sair">Sair</button>
-    `;
+    const inicio = document.createElement('a');
+    inicio.href = 'index.html';
+    inicio.textContent = 'Início';
+    const saudacao = document.createElement('span');
+    saudacao.textContent = `Olá, ${primeiroNome}`;
+    const sair = document.createElement('button');
+    sair.type = 'button';
+    sair.id = 'btn-sair';
+    sair.textContent = 'Sair';
+    const aviso = document.createElement('span');
+    aviso.setAttribute('role', 'alert');
+    nav.replaceChildren(inicio, saudacao, sair, aviso);
 
-    document.getElementById('btn-sair').addEventListener('click', async () => {
-      await fetch('/api/auth/logout', { method: 'POST' });
-      window.location.href = 'index.html';
+    sair.addEventListener('click', async () => {
+      sair.disabled = true;
+      aviso.textContent = '';
+      try {
+        const resposta = await fetch('/api/auth/logout', { method: 'POST' });
+        if (!resposta.ok) throw new Error('Falha no logout');
+        window.location.href = 'index.html';
+      } catch (_) {
+        aviso.textContent = 'Não foi possível sair. Tente novamente.';
+        sair.disabled = false;
+      }
     });
   } catch (_) {
     // Se falhar a consulta de sessão, mantém o menu padrão deslogado.
