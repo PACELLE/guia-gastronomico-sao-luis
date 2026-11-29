@@ -4,15 +4,36 @@ require('dotenv').config();
 
 const path = require('path');
 const express = require('express');
+const session = require('express-session');
+
+if (!process.env.SESSION_SECRET || process.env.SESSION_SECRET === 'troque-por-um-texto-longo-e-aleatorio') {
+  throw new Error('Configure SESSION_SECRET no .env com uma chave aleatória própria.');
+}
 
 const app = express();
 const PORTA = process.env.PORT || 3000;
+if (process.env.NODE_ENV === 'production') app.set('trust proxy', 1);
 
 // Lê o corpo das requisições em JSON (usado pelas rotas da API).
 app.use(express.json());
 
 // Entrega os arquivos HTML, CSS e JS do navegador.
 app.use(express.static(path.join(__dirname, '..', 'public')));
+
+// Sessão compartilhada pelas rotas da API. O prazo renova a cada requisição.
+// MemoryStore serve ao desenvolvimento com um processo; veja docs/rf06.md para publicação.
+app.use('/api', session({
+  secret: process.env.SESSION_SECRET,
+  resave: false,
+  saveUninitialized: false,
+  rolling: true,
+  cookie: {
+    httpOnly: true,
+    sameSite: 'lax',
+    secure: process.env.NODE_ENV === 'production',
+    maxAge: 2 * 60 * 60 * 1000,
+  },
+}));
 
 // Rota de teste: confirma que o servidor está no ar.
 app.get('/api/saude', (req, res) => {
@@ -21,6 +42,7 @@ app.get('/api/saude', (req, res) => {
 
 // Rotas da API (uma por assunto, em src/routes/).
 app.use('/api/estabelecimentos', require('./routes/estabelecimentos'));
+app.use('/api/auth', require('./routes/auth'));
 
 // Qualquer outra rota /api responde 404 em JSON.
 app.use('/api', (req, res) => {
