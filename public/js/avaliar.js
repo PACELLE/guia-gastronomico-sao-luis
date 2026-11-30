@@ -11,6 +11,19 @@ document.addEventListener('DOMContentLoaded', async () => {
   const campoComentario = document.getElementById('comentario');
   const botaoEnviar = document.getElementById('btn-enviar');
   const linkVoltar = document.getElementById('link-voltar');
+  const erroNota = document.getElementById('erro-nota');
+  const erroComentario = document.getElementById('erro-comentario');
+
+  // RNF04: o erro aparece ao lado do campo, que é marcado como inválido; o que foi digitado fica.
+  function mostrarErroCampo(campo, areaErro, texto) {
+    areaErro.textContent = texto;
+    campo.setAttribute('aria-invalid', texto ? 'true' : 'false');
+  }
+
+  function limparErrosDosCampos() {
+    mostrarErroCampo(campoNota, erroNota, '');
+    mostrarErroCampo(campoComentario, erroComentario, '');
+  }
 
   function mostrarMensagem(texto, tipo = '') {
     areaMensagem.textContent = texto;
@@ -103,18 +116,20 @@ document.addEventListener('DOMContentLoaded', async () => {
   formulario.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     mostrarMensagem('');
+    limparErrosDosCampos();
 
     const nota = Number(campoNota.value);
-    if (!Number.isInteger(nota) || nota < 1 || nota > 5) {
-      mostrarMensagem('Escolha uma nota de 1 a 5', 'erro');
-      campoNota.focus();
-      return;
-    }
-
     const comentario = campoComentario.value.trim();
+    const notaValida = Number.isInteger(nota) && nota >= 1 && nota <= 5;
+
+    if (!notaValida) {
+      mostrarErroCampo(campoNota, erroNota, 'Escolha uma nota de 1 a 5');
+    }
     if (!comentario) {
-      mostrarMensagem('Escreva um comentário', 'erro');
-      campoComentario.focus();
+      mostrarErroCampo(campoComentario, erroComentario, 'Escreva um comentário');
+    }
+    if (!notaValida || !comentario) {
+      (notaValida ? campoComentario : campoNota).focus();
       return;
     }
 
@@ -135,7 +150,14 @@ document.addEventListener('DOMContentLoaded', async () => {
 
       const dados = await resposta.json().catch(() => ({}));
       if (!resposta.ok) {
-        mostrarMensagem(dados.erro || 'Não foi possível enviar sua avaliação. Tente novamente.', 'erro');
+        // Erros de validação vindos do servidor também vão para o campo certo.
+        if (dados.erro === 'Escolha uma nota de 1 a 5') {
+          mostrarErroCampo(campoNota, erroNota, dados.erro);
+        } else if (dados.erro === 'Escreva um comentário') {
+          mostrarErroCampo(campoComentario, erroComentario, dados.erro);
+        } else {
+          mostrarMensagem(dados.erro || 'Não foi possível enviar sua avaliação. Tente novamente.', 'erro');
+        }
         botaoEnviar.disabled = false;
         botaoEnviar.textContent = 'Enviar Avaliação';
         return;

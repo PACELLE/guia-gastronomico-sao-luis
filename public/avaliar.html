@@ -37,7 +37,7 @@
 
             <div>
                 <label for="nota">Nota (1 a 5)</label>
-                <select id="nota" name="nota" required>
+                <select id="nota" name="nota" aria-describedby="erro-nota" required>
                     <option value="">Selecione uma nota</option>
                     <option value="5">5 - Excelente</option>
                     <option value="4">4 - Muito bom</option>
@@ -45,11 +45,14 @@
                     <option value="2">2 - Ruim</option>
                     <option value="1">1 - Péssimo</option>
                 </select>
+                <!-- RNF04: cada erro aparece ao lado do seu campo -->
+                <p id="erro-nota" class="erro-campo" role="alert"></p>
             </div>
 
             <div>
                 <label for="comentario">Comentário</label>
-                <textarea id="comentario" name="comentario" rows="4" placeholder="Conte como foi sua experiência..." required></textarea>
+                <textarea id="comentario" name="comentario" rows="4" placeholder="Conte como foi sua experiência..." aria-describedby="erro-comentario" required></textarea>
+                <p id="erro-comentario" class="erro-campo" role="alert"></p>
             </div>
 
             <button type="submit" id="btn-enviar">Enviar Avaliação</button>
