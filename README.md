@@ -11,8 +11,9 @@ Projeto da disciplina **Desenvolvimento de Sistemas Web (EECP0036)**, UFMA, turm
 | PRD v1 e v2 | Requisitos, histórias, fluxos, dados, arquitetura, plano de sprints e riscos em [docs/PRD.md](docs/PRD.md) |
 | S1 · protótipo | 5 telas em HTML e CSS, sem JavaScript, com dados de exemplo fixos (commit `b4f0828`) |
 | **S2 · sprint 2** | Servidor Express, banco PostgreSQL com dados de exemplo e os RFs essenciais **RF01, RF02 e RF04** funcionando. O filtro por categoria (RF03, importante) também já funciona. Relatório em [docs/sprint-2.md](docs/sprint-2.md) |
+| **S3 · sprint 3** | Cadastro (**RF05**), login e sessão (**RF06**) e avaliação (**RF07**) funcionando, além do logout (RF12, importante). São 6 de 8 RFs essenciais (mínimo da S3: 5). Relatório em [docs/sprint-3.md](docs/sprint-3.md) |
 
-Ainda **não** funcionam (entram na S3 e na entrega final): cadastro (RF05), login (RF06), avaliar (RF07), área do administrador (RF08), editar ou remover a própria avaliação (RF10) e os demais. As telas de login, cadastro e avaliar continuam sendo as do protótipo, sem lógica.
+Ainda **não** funcionam (entram na entrega final): área do administrador (RF08), editar ou remover a própria avaliação (RF10), gerenciar categorias (RF09), ver no mapa (RF13) e ordenar por nota (RF14).
 
 ## Tecnologias
 
@@ -46,7 +47,10 @@ Ainda **não** funcionam (entram na S3 e na entrega final): cadastro (RF05), log
    ```
    copy .env.exemplo .env
    ```
-   No `.env`, ajuste a linha `DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/guia_gastronomico`.
+   No `.env`, ajuste a linha `DATABASE_URL=postgresql://postgres:SUA_SENHA@localhost:5432/guia_gastronomico` e troque `SESSION_SECRET` por uma chave aleatória própria (o servidor não liga sem ela). Para gerar uma:
+   ```
+   node -e "console.log(require('crypto').randomBytes(32).toString('hex'))"
+   ```
 5. Crie as tabelas e carregue os dados de exemplo:
    ```
    npm run db:criar
@@ -58,6 +62,15 @@ Ainda **não** funcionam (entram na S3 e na entrega final): cadastro (RF05), log
    ```
 7. Abra **http://localhost:3000** no navegador.
 
+### Testes automatizados
+```
+node --test tests/
+```
+O teste do login com o banco real é opcional e usa um banco separado, `guia_rf06_test`; veja [docs/rf06.md](docs/rf06.md).
+
+### Para testar o login
+Crie uma conta pela tela de cadastro (http://localhost:3000/cadastro.html). Os usuários do `db/seed.sql` existem só para as avaliações de exemplo e não conseguem entrar.
+
 ### Se o `npm` for bloqueado no PowerShell
 Em alguns computadores com Windows aparece "a execução de scripts foi desabilitada neste sistema". Use `npm.cmd` no lugar de `npm` (por exemplo, `npm.cmd install` e `npm.cmd run dev`). Não é preciso mudar nenhuma configuração do sistema.
 
@@ -66,13 +79,13 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 
 ## Telas
 
-| Tela | Arquivo | RFs | Situação na S2 |
+| Tela | Arquivo | RFs | Situação na S3 |
 |---|---|---|---|
-| Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03 | Funcionando |
+| Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03, RF12 | Funcionando; o topo mostra "Olá, nome" e "Sair" para quem está logado |
 | Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF11 | Funcionando (a nota média e a lista de avaliações já aparecem) |
-| Login | `public/login.html` | RF06 | Protótipo (sem lógica) |
+| Login | `public/login.html` | RF06 | Funcionando (`public/js/login.js`) |
 | Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
-| Avaliar | `public/avaliar.html` | RF07 | Protótipo (sem lógica) |
+| Avaliar | `public/avaliar.html?id=1` | RF07 | Funcionando (`public/js/avaliar.js`); exige login |
 
 ## API
 
@@ -81,13 +94,17 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | `GET /api/estabelecimentos?busca=&categoria=` | Lista os estabelecimentos, com busca por parte do nome (sem diferenciar maiúsculas e minúsculas) e filtro por categoria. Devolve nome, categoria, nota média e total de avaliações |
 | `GET /api/estabelecimentos/:id` | Detalhes de um estabelecimento e suas avaliações. Id inexistente responde `404` com "Estabelecimento não encontrado" |
 | `POST /api/usuarios` | Cria uma conta (RF05) com `nome`, `email`, `senha` e `confirmarSenha`. Sucesso: `201` "Conta criada. Faça login.". E-mail repetido: `409` "E-mail já cadastrado". Dados inválidos (senha com menos de 6 caracteres, senhas diferentes...): `400` com a mensagem de cada campo. A senha é guardada só como hash bcrypt (custo 10) |
+| `POST /api/auth/login` | Entra com `email` e `senha` (RF06). Sucesso: `200` com o usuário e cookie de sessão HttpOnly. Erro: `401` "E-mail ou senha incorretos" |
+| `GET /api/auth/sessao` | Devolve o usuário logado ou `null` |
+| `POST /api/auth/logout` | Encerra a sessão (RF12) |
+| `POST /api/estabelecimentos/:id/avaliacoes` | Cria uma avaliação (RF07) com `nota` (1 a 5) e `comentario`. Sem login: `401`. Nota ou comentário inválidos: `400`. Segunda avaliação do mesmo lugar: `409` "Você já avaliou este estabelecimento." |
 | `GET /api/saude` | Teste rápido: confirma que o servidor está no ar |
 
 ## Estrutura de pastas
 
 ```
 public/        páginas HTML, CSS e JavaScript do navegador
-  js/          lista.js (RF01, RF02, RF03), detalhes.js (RF04), cadastro.js (RF05), formatar.js
+  js/          lista.js (RF01-03), detalhes.js (RF04), cadastro.js (RF05), login.js e sessao.js (RF06, RF12), avaliar.js (RF07), formatar.js
 src/
   server.js    servidor Express
   db.js        conexão com o PostgreSQL
@@ -97,6 +114,8 @@ db/
   schema.sql   cria as 4 tabelas
   seed.sql     dados de exemplo (fictícios)
   criar.js     roda os dois arquivos acima (npm run db:criar)
+  criar-admin.js  cria uma conta de administrador a partir do .env
+tests/         testes automatizados (node --test tests/)
 docs/          PRD, relatórios das sprints e diagramas
 ```
 
@@ -133,4 +152,5 @@ Responsáveis por cada RF: veja o plano de sprints na seção 10 do [PRD](docs/P
 
 - **Claude (Anthropic)** foi usado no PRD v2 (rascunho), no relatório e nas correções de acessibilidade da S1.
 - **Claude (Anthropic)**, na S2: escreveu o servidor Express, o script do banco (`schema.sql`, `seed.sql`), as rotas da API e o JavaScript das telas de RF01, RF02 e RF04.
+- Na S3: **Codex (OpenAI)** revisou o back-end do RF06 (veja [docs/rf06.md](docs/rf06.md)); **Claude (Anthropic)** juntou ao `main` os ramos do RF05 e do RF07, resolvendo o conflito em `src/models/usuarios.js` e `src/server.js`, rodou os testes, testou os RFs no navegador e redigiu o relatório. RF05 e RF07 foram escritos pelos integrantes sem IA.
 - A equipe executou o sistema, testou cada RF pelo critério de aceite do PRD, conferiu os dados e as regras no pgAdmin e tirou os prints do relatório. Cada integrante explica no pitch a parte em que trabalhou.
