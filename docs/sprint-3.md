@@ -2,7 +2,7 @@
 
 Guia Gastronômico de São Luís · DSW (EECP0036) · Turma 24N12 · 2026.2
 
-**Link do repositório:** https://github.com/PACELLE/guia-gastronomico-sao-luis · **Link funcionando (se houver):** nenhum (o sistema roda localmente) · **Commit ou tag desta entrega:** a927012 (último commit de código da S3)
+**Link do repositório:** https://github.com/PACELLE/guia-gastronomico-sao-luis · **Link funcionando (se houver):** nenhum (o sistema roda localmente) · **Commit ou tag desta entrega:** 9603e46
 
 **Integrantes:** João Gabriel de Oliveira Lopes · Pacelle Henrique Parnaíba Sobral · Pedro Augusto Sousa Noleto · Rhaynon Carvalho Soares · Tereza Clarice da Silva Rocha · Victor Eduard Rodrigues Cabral
 
@@ -34,11 +34,11 @@ Guia Gastronômico de São Luís · DSW (EECP0036) · Turma 24N12 · 2026.2
 | S2 | Lista, busca "cuxá" e estabelecimento de id 999 | 3 cartões; só "Casa do Cuxá"; "Estabelecimento não encontrado" | ok |
 | Testes | `node --test tests/` e o teste do RF06 com PostgreSQL real | Todos passam | 11 de 11 |
 
-Feito em 29/11/2026 no Chrome, com Node.js 26 e PostgreSQL 17 locais e o banco recriado por `npm run db:criar`; nenhum erro de JavaScript no console nem no servidor. As capturas de cada tela estão no PDF da entrega ([docs/entregas/S3-relatorio.pdf](entregas/S3-relatorio.pdf)).
+Feito em 29/11/2026 no Chrome, com Node.js 26 e PostgreSQL 17 locais e o banco recriado por `npm run db:criar`; nenhum erro de JavaScript no console nem no servidor. O roteiro foi feito no commit `a927012`; o `9603e46` só muda o estilo do botão "Sair" e foi conferido de novo (logout, foco pelo teclado, 360 e 1280 px). As capturas de cada tela estão no PDF da entrega ([docs/entregas/S3-relatorio.pdf](entregas/S3-relatorio.pdf)).
 
 ## 3. O que a equipe aprendeu
 
-O RF05 e o RF06, feitos em ramos separados, criaram o mesmo arquivo `src/models/usuarios.js` e geraram conflito; juntamos as funções num só arquivo. Para a entrega final, combinamos antes quem cria cada arquivo e abrimos o pull request logo que o RF fica pronto. Ficam para a entrega final o RF08 e o RF10 (essenciais), o estilo do botão "Sair" e o link "Pular para o conteúdo" no cadastro e no avaliar.
+O RF05 e o RF06, feitos em ramos separados, criaram o mesmo arquivo `src/models/usuarios.js` e geraram conflito; juntamos as funções num só arquivo. Para a entrega final, combinamos antes quem cria cada arquivo e abrimos o pull request logo que o RF fica pronto. Ficam para a entrega final o RF08 e o RF10 (essenciais). Na revisão final da sprint, o botão "Sair" ganhou estilo próprio (commit 9603e46).
 
 ## 4. Uso de IA
 
