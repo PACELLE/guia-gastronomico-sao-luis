@@ -75,6 +75,7 @@ nav {
     gap: 1rem;
     flex-wrap: wrap;
     justify-content: center;
+    align-items: center;
 }
 
 nav a {
@@ -90,9 +91,37 @@ nav a:hover {
     background-color: rgba(255, 255, 255, 0.2);
 }
 
+/* Saudação e botão "Sair", criados por sessao.js quando há login (RF06, RF12) */
+nav span {
+    font-weight: bold;
+}
+
+#btn-sair {
+    background-color: transparent;
+    color: var(--branco);
+    border: 2px solid var(--branco);
+    border-radius: 4px;
+    padding: 0.4rem 1rem;
+    font-family: inherit;
+    font-size: 1rem;
+    font-weight: bold;
+    cursor: pointer;
+    transition: background-color 0.2s;
+}
+
+#btn-sair:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+}
+
+#btn-sair:disabled {
+    opacity: 0.7;
+    cursor: wait;
+}
+
 /* Acessibilidade: quem pede menos movimento no sistema não vê a transição do menu */
 @media (prefers-reduced-motion: reduce) {
-    nav a {
+    nav a,
+    #btn-sair {
         transition: none;
     }
 }
@@ -335,7 +364,8 @@ textarea:focus-visible {
 }
 
 .pular-conteudo:focus-visible,
-nav a:focus-visible {
+nav a:focus-visible,
+#btn-sair:focus-visible {
     outline: 3px solid var(--branco);
     outline-offset: 2px;
 }
