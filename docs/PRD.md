@@ -161,7 +161,8 @@ docs/          PRD, relatórios das sprints e diagramas
 | `GET /api/estabelecimentos?busca=&categoria=` | Lista, busca e filtra | Todos |
 | `GET /api/estabelecimentos/:id` | Detalhes e avaliações | Todos |
 | `POST /api/usuarios` | Cria conta | Visitante |
-| `POST /api/login` · `POST /api/logout` | Entra e sai | Todos |
+| `POST /api/auth/login` · `POST /api/auth/logout` | Entra e sai | Todos |
+| `GET /api/auth/sessao` | Diz quem está logado (ou `null`) | Todos |
 | `POST /api/estabelecimentos/:id/avaliacoes` | Cria avaliação | Usuário logado |
 | `PUT /api/avaliacoes/:id` · `DELETE /api/avaliacoes/:id` | Edita ou remove avaliação | Dono da avaliação |
 | `POST`, `PUT`, `DELETE /api/estabelecimentos` e `/api/categorias` | Gerencia o catálogo | Administrador |
