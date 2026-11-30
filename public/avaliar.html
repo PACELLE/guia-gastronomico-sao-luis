@@ -21,21 +21,23 @@
         </nav>
     </header>
 
-    <main id="conteudo">
-        <form action="estabelecimentos.html" data-detalhes>
+    <main id="conteudo" tabindex="-1">
+        <form id="form-avaliacao" action="estabelecimentos.html" data-detalhes novalidate>
             <h2>Avaliar Estabelecimento</h2>
 
             <p class="info-local">
-                <strong>Local:</strong> Restaurante Exemplo
+                <strong>Local:</strong> <span id="nome-estabelecimento">Carregando estabelecimento...</span>
             </p>
 
-            <p class="aviso-login">
+            <p id="aviso-login" class="aviso-login" hidden>
                 É necessário estar logado para avaliar. <a href="login.html">Fazer login</a>
             </p>
 
+            <p id="mensagem-avaliacao" class="mensagem" role="alert"></p>
+
             <div>
                 <label for="nota">Nota (1 a 5)</label>
-                <select id="nota" required>
+                <select id="nota" name="nota" required>
                     <option value="">Selecione uma nota</option>
                     <option value="5">5 - Excelente</option>
                     <option value="4">4 - Muito bom</option>
@@ -47,13 +49,13 @@
 
             <div>
                 <label for="comentario">Comentário</label>
-                <textarea id="comentario" rows="4" placeholder="Conte como foi sua experiência..." required></textarea>
+                <textarea id="comentario" name="comentario" rows="4" placeholder="Conte como foi sua experiência..." required></textarea>
             </div>
 
-            <button type="submit">Enviar Avaliação</button>
+            <button type="submit" id="btn-enviar">Enviar Avaliação</button>
 
             <p class="form-rodape">
-                <a href="estabelecimentos.html" data-detalhes>Voltar para detalhes</a>
+                <a id="link-voltar" href="estabelecimentos.html" data-detalhes>Voltar para detalhes</a>
             </p>
         </form>
     </main>

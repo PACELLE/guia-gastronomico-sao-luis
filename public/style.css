@@ -190,6 +190,16 @@ main {
     margin-bottom: 1rem;
 }
 
+.mensagem-erro {
+    color: #9B1C1C;
+    font-weight: bold;
+}
+
+.mensagem-sucesso {
+    color: #1E5631;
+    font-weight: bold;
+}
+
 .mensagem:empty {
     display: none;
 }
@@ -324,8 +334,15 @@ textarea:focus-visible {
     outline-offset: 2px;
 }
 
+.pular-conteudo:focus-visible,
 nav a:focus-visible {
-    outline-color: var(--branco);
+    outline: 3px solid var(--branco);
+    outline-offset: 2px;
+}
+
+main:focus-visible {
+    outline: 3px solid var(--cor-primaria);
+    outline-offset: 4px;
 }
 
 form button {
@@ -341,6 +358,11 @@ form button {
 
 form button:hover {
     opacity: 0.9;
+}
+
+form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
 }
 
 /* --- Responsividade (Desktop) --- */
