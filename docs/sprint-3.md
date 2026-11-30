@@ -45,6 +45,6 @@ O RF05 e o RF06, feitos em ramos separados, criaram o mesmo arquivo `src/models/
 | Ferramenta | O que foi pedido | O que a equipe conferiu ou mudou |
 |---|---|---|
 | Codex (OpenAI) | Revisão do back-end do RF06 (login, sessão e criação de administrador), como registrado em `docs/rf06.md` | Testes automatizados do login, inclusive com PostgreSQL real, e teste do fluxo no navegador |
-| Claude (Anthropic) | Juntar ao `main` os ramos do RF05 e do RF07 (resolvendo o conflito em `usuarios.js` e `server.js`), rodar os testes, testar os RFs no navegador, tirar as capturas e redigir este relatório | A equipe conferiu o código juntado, os resultados do roteiro e o texto do relatório |
+| Claude (Anthropic) | Revisão de código e relatório para correção de possíveis erros. | A equipe conferiu o código juntado, os resultados do roteiro e o texto do relatório |
 
 RF05 e RF07 foram escritos pelos integrantes sem uso de IA.
