@@ -2,7 +2,7 @@
 
 Guia Gastronômico de São Luís · DSW (EECP0036) · Turma 24N12 · 2026.2
 
-**Link do repositório:** https://github.com/PACELLE/guia-gastronomico-sao-luis · **Link funcionando (se houver):** nenhum (o sistema roda localmente) · **Commit ou tag desta entrega:** 9603e46
+**Link do repositório:** https://github.com/PACELLE/guia-gastronomico-sao-luis · **Link funcionando (se houver):** nenhum (o sistema roda localmente) · **Commit ou tag desta entrega:** d41efdb
 
 **Integrantes:** João Gabriel de Oliveira Lopes · Pacelle Henrique Parnaíba Sobral · Pedro Augusto Sousa Noleto · Rhaynon Carvalho Soares · Tereza Clarice da Silva Rocha · Victor Eduard Rodrigues Cabral
 
@@ -24,21 +24,21 @@ Guia Gastronômico de São Luís · DSW (EECP0036) · Turma 24N12 · 2026.2
 | RF05 | Cadastrar com senha "sol12" (5 caracteres) | "A senha precisa ter pelo menos 6 caracteres"; nada é criado | ok |
 | RF05 | Cadastrar Marina Costa, marina@exemplo.com, senha "sol12345" repetida | Conta criada; tela de login com "Conta criada. Faça login." | ok |
 | RF05 | Cadastrar de novo o mesmo e-mail | "E-mail já cadastrado" ao lado do campo; nada é criado | ok |
-| RF06 | Entrar com marina@exemplo.com e senha errada | "E-mail ou senha incorretos"; continua sem login | ok |
+| RF06 | Entrar com marina@exemplo.com e senha errada | "E-mail ou senha incorretos" junto dos campos; continua sem login | ok |
 | RF06 | Entrar com a senha certa | Página inicial com "Olá, Marina" no topo | ok |
 | RF06/RF12 | Clicar em "Sair" | Volta ao início; o topo mostra "Entrar" e a sessão é encerrada | ok |
 | RF07 | Sem login, clicar em "Avaliar" na Casa do Cuxá; depois entrar | Vai para o login e, depois de entrar, volta para a avaliação da Casa do Cuxá | ok |
-| RF07 | Logada, enviar a avaliação da Peixaria sem escolher a nota | "Escolha uma nota de 1 a 5"; nada é salvo | ok |
+| RF07 | Logada, enviar a avaliação da Peixaria sem escolher a nota | "Escolha uma nota de 1 a 5" ao lado da nota; nada é salvo | ok |
 | RF07 | Nota 4 com o comentário "Peixe frito excelente e atendimento rápido." | Volta aos detalhes; a avaliação aparece com nota, primeiro nome e data; média "4,0 (1 avaliação)" | ok |
 | RF07 | Avaliar de novo a Peixaria | "Você já avaliou este estabelecimento." | ok |
 | S2 | Lista, busca "cuxá" e estabelecimento de id 999 | 3 cartões; só "Casa do Cuxá"; "Estabelecimento não encontrado" | ok |
 | Testes | `node --test tests/` e o teste do RF06 com PostgreSQL real | Todos passam | 11 de 11 |
 
-Feito em 29/11/2026 no Chrome, com Node.js 26 e PostgreSQL 17 locais e o banco recriado por `npm run db:criar`; nenhum erro de JavaScript no console nem no servidor. O roteiro foi feito no commit `a927012`; o `9603e46` só muda o estilo do botão "Sair" e foi conferido de novo (logout, foco pelo teclado, 360 e 1280 px). As capturas de cada tela estão no PDF da entrega ([docs/entregas/S3-relatorio.pdf](entregas/S3-relatorio.pdf)).
+Feito em 29/11/2026 no Chrome, com Node.js 26 e PostgreSQL 17 locais e o banco recriado por `npm run db:criar`; nenhum erro de JavaScript no console nem no servidor. O roteiro foi feito no commit `a927012` e repetido depois dos ajustes finais da sprint (até `d41efdb`); as capturas são da versão final. As capturas de cada tela estão no PDF da entrega ([docs/entregas/S3-relatorio.pdf](entregas/S3-relatorio.pdf)).
 
 ## 3. O que a equipe aprendeu
 
-O RF05 e o RF06, feitos em ramos separados, criaram o mesmo arquivo `src/models/usuarios.js` e geraram conflito; juntamos as funções num só arquivo. Para a entrega final, combinamos antes quem cria cada arquivo e abrimos o pull request logo que o RF fica pronto. Ficam para a entrega final o RF08 e o RF10 (essenciais). Na revisão final da sprint, o botão "Sair" ganhou estilo próprio (commit 9603e46).
+O RF05 e o RF06, feitos em ramos separados, criaram o mesmo arquivo `src/models/usuarios.js` e geraram conflito; juntamos as funções num só arquivo. Para a entrega final, combinamos antes quem cria cada arquivo e abrimos o pull request logo que o RF fica pronto. Ficam para a entrega final o RF08 e o RF10 (essenciais). Na revisão final, o botão "Sair" ganhou estilo, os erros do login e do avaliar passaram a aparecer ao lado dos campos (RNF04) e o menu deixou de abrir uma página sem restaurante.
 
 ## 4. Uso de IA
 
