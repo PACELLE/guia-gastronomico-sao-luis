@@ -16,7 +16,6 @@
         <h1>Guia Gastronômico de São Luís</h1>
         <nav>
             <a href="index.html">Início</a>
-            <a href="estabelecimentos.html">Estabelecimentos</a>
             <a href="cadastro.html">Cadastre-se</a>
         </nav>
     </header>
@@ -29,12 +28,14 @@
             
             <div>
                 <label for="email">E-mail</label>
-                <input type="email" id="email" placeholder="seu@email.com" required>
+                <input type="email" id="email" placeholder="seu@email.com" aria-describedby="erro-login" required>
             </div>
 
             <div>
                 <label for="senha">Senha</label>
-                <input type="password" id="senha" placeholder="Sua senha" required>
+                <input type="password" id="senha" placeholder="Sua senha" aria-describedby="erro-login" required>
+                <!-- RNF04: o erro do login aparece junto dos campos, sem apagar o que foi digitado -->
+                <p id="erro-login" class="erro-campo" role="alert"></p>
             </div>
 
             <button type="submit">Entrar</button>

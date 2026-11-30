@@ -4,7 +4,16 @@ document.addEventListener('DOMContentLoaded', () => {
   const campoEmail = document.getElementById('email');
   const campoSenha = document.getElementById('senha');
   const mensagem = document.getElementById('mensagem-login');
+  const erroLogin = document.getElementById('erro-login');
   const botao = form ? form.querySelector('button[type="submit"]') : null;
+
+  // RNF04: mostra o erro junto dos campos e marca os dois como inválidos.
+  function mostrarErroLogin(texto) {
+    erroLogin.textContent = texto;
+    const invalido = texto ? 'true' : 'false';
+    campoEmail.setAttribute('aria-invalid', invalido);
+    campoSenha.setAttribute('aria-invalid', invalido);
+  }
 
   // Exibe aviso caso o usuário tenha acabado de criar conta (RF05 -> RF06).
   const params = new URLSearchParams(window.location.search);
@@ -22,6 +31,7 @@ document.addEventListener('DOMContentLoaded', () => {
   form.addEventListener('submit', async (evento) => {
     evento.preventDefault();
     mensagem.textContent = '';
+    mostrarErroLogin('');
 
     if (botao) {
       botao.disabled = true;
@@ -41,7 +51,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const dados = await resposta.json();
 
       if (!resposta.ok) {
-        mensagem.textContent = dados.erro || 'E-mail ou senha incorretos';
+        mostrarErroLogin(dados.erro || 'E-mail ou senha incorretos');
+        campoSenha.focus();
         return;
       }
 
