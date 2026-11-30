@@ -71,7 +71,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03 | Funcionando |
 | Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF11 | Funcionando (a nota média e a lista de avaliações já aparecem) |
 | Login | `public/login.html` | RF06 | Protótipo (sem lógica) |
-| Cadastro | `public/cadastro.html` | RF05 | Protótipo (sem lógica) |
+| Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html` | RF07 | Protótipo (sem lógica) |
 
 ## API
@@ -80,13 +80,14 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 |---|---|
 | `GET /api/estabelecimentos?busca=&categoria=` | Lista os estabelecimentos, com busca por parte do nome (sem diferenciar maiúsculas e minúsculas) e filtro por categoria. Devolve nome, categoria, nota média e total de avaliações |
 | `GET /api/estabelecimentos/:id` | Detalhes de um estabelecimento e suas avaliações. Id inexistente responde `404` com "Estabelecimento não encontrado" |
+| `POST /api/usuarios` | Cria uma conta (RF05) com `nome`, `email`, `senha` e `confirmarSenha`. Sucesso: `201` "Conta criada. Faça login.". E-mail repetido: `409` "E-mail já cadastrado". Dados inválidos (senha com menos de 6 caracteres, senhas diferentes...): `400` com a mensagem de cada campo. A senha é guardada só como hash bcrypt (custo 10) |
 | `GET /api/saude` | Teste rápido: confirma que o servidor está no ar |
 
 ## Estrutura de pastas
 
 ```
 public/        páginas HTML, CSS e JavaScript do navegador
-  js/          lista.js (RF01, RF02, RF03), detalhes.js (RF04), formatar.js
+  js/          lista.js (RF01, RF02, RF03), detalhes.js (RF04), cadastro.js (RF05), formatar.js
 src/
   server.js    servidor Express
   db.js        conexão com o PostgreSQL

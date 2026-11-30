@@ -43,10 +43,20 @@ app.get('/api/saude', (req, res) => {
 // Rotas da API (uma por assunto, em src/routes/).
 app.use('/api/estabelecimentos', require('./routes/estabelecimentos'));
 app.use('/api/auth', require('./routes/auth'));
+app.use('/api/usuarios', require('./routes/usuarios'));
 
 // Qualquer outra rota /api responde 404 em JSON.
 app.use('/api', (req, res) => {
   res.status(404).json({ erro: 'Rota não encontrada' });
+});
+
+// JSON quebrado no corpo da requisição responde 400 em JSON (em vez de uma página HTML de erro).
+app.use('/api', (erro, req, res, next) => {
+  if (erro.type === 'entity.parse.failed') {
+    return res.status(400).json({ erro: 'Corpo da requisição inválido' });
+  }
+  console.error('Erro na API:', erro.message);
+  res.status(500).json({ erro: 'Erro interno do servidor' });
 });
 
 // Só abre a porta quando o arquivo é executado direto (npm start), não quando importado.

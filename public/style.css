@@ -289,6 +289,32 @@ form textarea {
     margin-top: 0.5rem;
 }
 
+/* Erro de campo (RNF04, RNF06): texto vermelho escuro (7,5:1 no branco), com o
+   símbolo "⚠" antes e borda mais grossa no campo: o erro não depende só da cor. */
+.erro-campo {
+    color: #9b1c1c;
+    font-size: 0.875rem;
+    font-weight: bold;
+    margin-top: 0.25rem;
+}
+
+.erro-campo:empty {
+    display: none;
+}
+
+.erro-campo::before {
+    content: "\26A0\FE0F  ";
+}
+
+form input[aria-invalid="true"] {
+    border: 2px solid #9b1c1c;
+}
+
+form button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
 a:focus-visible,
 button:focus-visible,
 input:focus-visible,
