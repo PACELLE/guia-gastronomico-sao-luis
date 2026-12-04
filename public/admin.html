@@ -1,0 +1,100 @@
+<!--
+  Tela: Área do Administrador
+  RF atendido: RF08 (CRUD de estabelecimentos restrito ao perfil admin)
+-->
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Área do Administrador - Guia Gastronômico de São Luís</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <a class="pular-conteudo" href="#conteudo">Pular para o conteúdo</a>
+    <header>
+        <h1>Guia Gastronômico de São Luís</h1>
+        <nav>
+            <a href="index.html">← Voltar para a Lista</a>
+            <a href="login.html">Entrar</a>
+        </nav>
+    </header>
+
+    <main id="conteudo">
+        <section id="painel-acesso-negado" class="card" hidden>
+            <h2>Acesso negado</h2>
+            <p id="mensagem-acesso-negado" class="mensagem" role="alert">Acesso negado</p>
+            <div class="acoes-card">
+                <a href="index.html">Voltar para a Lista</a>
+            </div>
+        </section>
+
+        <div id="painel-admin" hidden>
+            <section class="card" aria-labelledby="titulo-formulario">
+                <h2 id="titulo-formulario">Cadastrar Estabelecimento</h2>
+                <p id="feedback-formulario" class="mensagem" role="alert" aria-live="polite"></p>
+
+                <form id="form-estabelecimento" novalidate>
+                    <input type="hidden" id="estabelecimento-id" name="id">
+
+                    <p>
+                        <label for="nome">Nome</label><br>
+                        <input type="text" id="nome" name="nome" required>
+                    </p>
+
+                    <p>
+                        <label for="categoria_id">Categoria (ID)</label><br>
+                        <input type="number" id="categoria_id" name="categoria_id" min="1" step="1" required>
+                    </p>
+
+                    <p>
+                        <label for="endereco">Endereço</label><br>
+                        <input type="text" id="endereco" name="endereco" required>
+                    </p>
+
+                    <p>
+                        <label for="horario">Horário de Funcionamento</label><br>
+                        <input type="text" id="horario" name="horario" placeholder="Ex.: 11h às 23h" required>
+                    </p>
+
+                    <p>
+                        <label for="faixa_preco">Faixa de Preço</label><br>
+                        <input type="text" id="faixa_preco" name="faixa_preco" placeholder="Ex.: $$">
+                    </p>
+
+                    <p>
+                        <label for="descricao">Descrição</label><br>
+                        <textarea id="descricao" name="descricao" rows="3"></textarea>
+                    </p>
+
+                    <div class="acoes-card">
+                        <button type="submit" id="btn-salvar">Salvar</button>
+                        <button type="button" id="btn-cancelar-edicao" hidden>Cancelar edição</button>
+                    </div>
+                </form>
+            </section>
+
+            <section class="card" aria-labelledby="titulo-lista-admin">
+                <h2 id="titulo-lista-admin">Estabelecimentos Cadastrados</h2>
+                <p id="feedback-lista" class="mensagem" role="status" aria-live="polite"></p>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Endereço</th>
+                            <th>Horário</th>
+                            <th>Faixa de Preço</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-estabelecimentos"></tbody>
+                </table>
+            </section>
+        </div>
+    </main>
+
+    <script src="js/sessao.js"></script>
+    <script src="js/admin.js"></script>
+</body>
+</html>
