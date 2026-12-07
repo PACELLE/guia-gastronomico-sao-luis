@@ -1,45 +1,67 @@
-// Atualiza a barra de navegação com o primeiro nome do usuário logado (RF06).
-document.addEventListener('DOMContentLoaded', async () => {
-  const nav = document.querySelector('header nav');
-  if (!nav) return;
+// Gestão da sessão no cabeçalho e apoio ao controlo de acesso no front-end (RF06, RF08, RF12).
+(function () {
+  let sessaoCache = null;
 
-  try {
-    const resposta = await fetch('/api/auth/sessao');
-    if (!resposta.ok) return;
-    const dados = await resposta.json();
-
-    if (!dados.usuario) {
-      return;
+  async function obterSessao(forcarAtualizacao = false) {
+    if (sessaoCache !== null && !forcarAtualizacao) {
+      return sessaoCache;
     }
 
-    const primeiroNome = dados.usuario.nome.trim().split(/\s+/)[0];
-
-    const inicio = document.createElement('a');
-    inicio.href = 'index.html';
-    inicio.textContent = 'Início';
-    const saudacao = document.createElement('span');
-    saudacao.textContent = `Olá, ${primeiroNome}`;
-    const sair = document.createElement('button');
-    sair.type = 'button';
-    sair.id = 'btn-sair';
-    sair.textContent = 'Sair';
-    const aviso = document.createElement('span');
-    aviso.setAttribute('role', 'alert');
-    nav.replaceChildren(inicio, saudacao, sair, aviso);
-
-    sair.addEventListener('click', async () => {
-      sair.disabled = true;
-      aviso.textContent = '';
-      try {
-        const resposta = await fetch('/api/auth/logout', { method: 'POST' });
-        if (!resposta.ok) throw new Error('Falha no logout');
-        window.location.href = 'index.html';
-      } catch (_) {
-        aviso.textContent = 'Não foi possível sair. Tente novamente.';
-        sair.disabled = false;
+    try {
+      const resposta = await fetch('/api/auth/sessao', {
+        credentials: 'same-origin',
+      });
+      if (!resposta.ok) {
+        sessaoCache = null;
+        return null;
       }
-    });
-  } catch (_) {
-    // Se falhar a consulta de sessão, mantém o menu padrão deslogado.
+      const dados = await resposta.json();
+      sessaoCache = dados.usuario || null;
+      return sessaoCache;
+    } catch (_) {
+      sessaoCache = null;
+      return null;
+    }
   }
-});
+
+  function ehAdmin(usuario) {
+    return Boolean(usuario && usuario.perfil === 'admin');
+  }
+
+  async function inicializarSessaoUI() {
+    const usuario = await obterSessao();
+    const areaSessao =
+      document.querySelector('[data-sessao]') ||
+      document.getElementById('area-sessao') ||
+      document.querySelector('header nav') ||
+      document.querySelector('header');
+
+    if (!areaSessao) return usuario;
+
+    const existente = document.getElementById('link-admin-sessao');
+    if (existente) existente.remove();
+
+    if (ehAdmin(usuario)) {
+      const linkAdmin = document.createElement('a');
+      linkAdmin.id = 'link-admin-sessao';
+      linkAdmin.href = 'admin.html';
+      linkAdmin.textContent = 'Área do administrador';
+      linkAdmin.style.marginLeft = '12px';
+      areaSessao.appendChild(linkAdmin);
+    }
+
+    return usuario;
+  }
+
+  window.SessaoGuia = {
+    obterSessao,
+    ehAdmin,
+    inicializarSessaoUI,
+  };
+
+  if (document.readyState === 'loading') {
+    document.addEventListener('DOMContentLoaded', inicializarSessaoUI);
+  } else {
+    inicializarSessaoUI();
+  }
+})();

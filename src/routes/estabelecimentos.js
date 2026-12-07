@@ -2,6 +2,7 @@
 const express = require('express');
 const modelo = require('../models/estabelecimentos');
 const modeloAvaliacoes = require('../models/avaliacoes');
+const { exigirAdmin, idValido } = require('../middleware/auth');
 
 const router = express.Router();
 
@@ -78,6 +79,103 @@ router.post('/:id/avaliacoes', async (req, res) => {
       return res.status(409).json({ erro: erro.message });
     }
     console.error('Erro ao criar avaliação:', erro.message);
+    res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
+});
+
+// RF08: confere os campos obrigatórios do PRD (seção 8): nome, endereço, horário,
+// faixa de preço e categoria. Devolve { erros } com a mensagem de cada campo
+// (para o front mostrar ao lado do campo, RNF04) ou { dados } já limpos.
+const FAIXAS = ['$', '$$', '$$$'];
+
+function validarEstabelecimento(corpo = {}) {
+  const nome = textoDaConsulta(corpo.nome);
+  const endereco = textoDaConsulta(corpo.endereco);
+  const horario = textoDaConsulta(corpo.horario);
+  const faixaPreco = textoDaConsulta(corpo.faixa_preco);
+  const descricao = textoDaConsulta(corpo.descricao);
+  const categoriaId = Number(corpo.categoria_id);
+
+  const erros = {};
+  if (!nome) erros.nome = 'Informe o nome';
+  if (!Number.isInteger(categoriaId) || categoriaId <= 0) erros.categoria_id = 'Escolha uma categoria';
+  if (!endereco) erros.endereco = 'Informe o endereço';
+  if (!horario) erros.horario = 'Informe o horário';
+  if (!FAIXAS.includes(faixaPreco)) erros.faixa_preco = 'Escolha a faixa de preço ($, $$ ou $$$)';
+
+  if (Object.keys(erros).length > 0) {
+    return { erros };
+  }
+  return { dados: { nome, categoriaId, endereco, horario, faixaPreco, descricao } };
+}
+
+// Resposta 400 com a primeira mensagem em "erro" (o que o admin.js já mostra)
+// e todas em "erros", uma por campo.
+function responderErrosDeValidacao(res, erros) {
+  const primeiro = Object.values(erros)[0];
+  return res.status(400).json({ erro: primeiro, erros });
+}
+
+// 23503: a categoria_id não existe na tabela categorias.
+function categoriaInexistente(erro) {
+  return erro.code === '23503';
+}
+
+// POST /api/estabelecimentos  (RF08, só administrador)
+router.post('/', exigirAdmin, async (req, res) => {
+  const { erros, dados } = validarEstabelecimento(req.body);
+  if (erros) {
+    return responderErrosDeValidacao(res, erros);
+  }
+  try {
+    const criado = await modelo.criar(dados);
+    res.status(201).json(criado);
+  } catch (erro) {
+    if (categoriaInexistente(erro)) {
+      return responderErrosDeValidacao(res, { categoria_id: 'Categoria não encontrada' });
+    }
+    console.error('Erro ao cadastrar estabelecimento:', erro.message);
+    res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
+});
+
+// PUT /api/estabelecimentos/:id  (RF08, só administrador)
+router.put('/:id', exigirAdmin, async (req, res) => {
+  if (!idValido(req.params.id)) {
+    return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
+  }
+  const { erros, dados } = validarEstabelecimento(req.body);
+  if (erros) {
+    return responderErrosDeValidacao(res, erros);
+  }
+  try {
+    const atualizado = await modelo.atualizar(Number(req.params.id), dados);
+    if (!atualizado) {
+      return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
+    }
+    res.json(atualizado);
+  } catch (erro) {
+    if (categoriaInexistente(erro)) {
+      return responderErrosDeValidacao(res, { categoria_id: 'Categoria não encontrada' });
+    }
+    console.error('Erro ao atualizar estabelecimento:', erro.message);
+    res.status(500).json({ erro: 'Erro interno do servidor' });
+  }
+});
+
+// DELETE /api/estabelecimentos/:id  (RF08, só administrador)
+router.delete('/:id', exigirAdmin, async (req, res) => {
+  if (!idValido(req.params.id)) {
+    return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
+  }
+  try {
+    const removido = await modelo.excluir(Number(req.params.id));
+    if (!removido) {
+      return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
+    }
+    res.json({ status: 'ok' });
+  } catch (erro) {
+    console.error('Erro ao excluir estabelecimento:', erro.message);
     res.status(500).json({ erro: 'Erro interno do servidor' });
   }
 });

@@ -64,7 +64,7 @@ Ainda **não** funcionam (entram na entrega final): área do administrador (RF08
 
 ### Testes automatizados
 ```
-node --test tests/
+node --test "tests/*.test.js"
 ```
 O teste do login com o banco real é opcional e usa um banco separado, `guia_rf06_test`; veja [docs/rf06.md](docs/rf06.md).
 
@@ -86,6 +86,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | Login | `public/login.html` | RF06 | Funcionando (`public/js/login.js`) |
 | Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html?id=1` | RF07 | Funcionando (`public/js/avaliar.js`); exige login |
+| Área do administrador | `public/admin.html` | RF08, RF09 | Estabelecimentos (`public/js/admin.js`) e categorias (`public/js/admin-categorias.js`); só para perfil admin |
 
 ## API
 
@@ -98,24 +99,28 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | `GET /api/auth/sessao` | Devolve o usuário logado ou `null` |
 | `POST /api/auth/logout` | Encerra a sessão (RF12) |
 | `POST /api/estabelecimentos/:id/avaliacoes` | Cria uma avaliação (RF07) com `nota` (1 a 5) e `comentario`. Sem login: `401`. Nota ou comentário inválidos: `400`. Segunda avaliação do mesmo lugar: `409` "Você já avaliou este estabelecimento." |
+| `POST /api/estabelecimentos` · `PUT /api/estabelecimentos/:id` · `DELETE /api/estabelecimentos/:id` | Cadastra, edita e exclui estabelecimentos (RF08), só administrador. Sem login: `401`; usuário comum: `403` "Acesso negado". Nome, `categoria_id`, endereço, horário e `faixa_preco` (`$`, `$$` ou `$$$`) são obrigatórios: faltando algum, `400` com `erro` (a primeira mensagem, por exemplo "Informe o endereço") e `erros` (uma mensagem por campo). Excluir apaga junto as avaliações do estabelecimento |
+| `GET /api/categorias` | Lista as categorias com `total_estabelecimentos` (RF09). Aberta a todos |
+| `POST /api/categorias` · `PUT /api/categorias/:id` · `DELETE /api/categorias/:id` | Cria, renomeia e exclui categorias (RF09), só administrador. Nome vazio: `400`; nome repetido (sem diferenciar maiúsculas): `409` "Categoria já cadastrada"; excluir categoria com estabelecimentos: `409` "Categoria em uso" e nada é excluído |
 | `GET /api/saude` | Teste rápido: confirma que o servidor está no ar |
 
 ## Estrutura de pastas
 
 ```
 public/        páginas HTML, CSS e JavaScript do navegador
-  js/          lista.js (RF01-03), detalhes.js (RF04), cadastro.js (RF05), login.js e sessao.js (RF06, RF12), avaliar.js (RF07), formatar.js
+  js/          lista.js (RF01-03), detalhes.js (RF04), cadastro.js (RF05), login.js e sessao.js (RF06, RF12), avaliar.js (RF07), admin.js e admin-categorias.js (RF08, RF09), formatar.js
 src/
   server.js    servidor Express
   db.js        conexão com o PostgreSQL
   routes/      rotas da API
   models/      consultas ao banco
+  middleware/  auth.js: exigirAdmin, usado pelas rotas de gerenciamento (RNF03)
 db/
   schema.sql   cria as 4 tabelas
   seed.sql     dados de exemplo (fictícios)
   criar.js     roda os dois arquivos acima (npm run db:criar)
   criar-admin.js  cria uma conta de administrador a partir do .env
-tests/         testes automatizados (node --test tests/)
+tests/         testes automatizados (node --test "tests/*.test.js")
 docs/          PRD, relatórios das sprints e diagramas
 ```
 
