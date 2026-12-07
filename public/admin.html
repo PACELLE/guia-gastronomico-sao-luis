@@ -1,6 +1,6 @@
 <!--
   Tela: Área do Administrador
-  RF atendido: RF08 (CRUD de estabelecimentos restrito ao perfil admin)
+  RFs atendidos: RF08 (estabelecimentos) e RF09 (categorias), restritos ao perfil admin
 -->
 <!DOCTYPE html>
 <html lang="pt-BR">
@@ -43,8 +43,10 @@
                     </p>
 
                     <p>
-                        <label for="categoria_id">Categoria (ID)</label><br>
-                        <input type="number" id="categoria_id" name="categoria_id" min="1" step="1" required>
+                        <label for="categoria_id">Categoria</label><br>
+                        <select id="categoria_id" name="categoria_id" required>
+                            <option value="">Escolha uma categoria</option>
+                        </select>
                     </p>
 
                     <p>
@@ -91,10 +93,41 @@
                     <tbody id="corpo-tabela-estabelecimentos"></tbody>
                 </table>
             </section>
+
+            <!-- RF09: gerenciar categorias (js/admin-categorias.js) -->
+            <section class="card" aria-labelledby="titulo-categorias">
+                <h2 id="titulo-categorias">Categorias</h2>
+                <p id="feedback-categorias" class="mensagem" role="alert" aria-live="polite"></p>
+
+                <form id="form-categoria" novalidate>
+                    <input type="hidden" id="categoria-id-edicao">
+                    <div>
+                        <label for="nome-categoria" id="rotulo-nome-categoria">Nova categoria</label>
+                        <input type="text" id="nome-categoria" name="nome" maxlength="60" aria-describedby="erro-nome-categoria" required>
+                        <p id="erro-nome-categoria" class="erro-campo"></p>
+                    </div>
+                    <div class="acoes-card">
+                        <button type="submit" id="btn-salvar-categoria">Adicionar categoria</button>
+                        <button type="button" id="btn-cancelar-categoria" hidden>Cancelar edição</button>
+                    </div>
+                </form>
+
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Nome</th>
+                            <th>Estabelecimentos</th>
+                            <th>Ações</th>
+                        </tr>
+                    </thead>
+                    <tbody id="corpo-tabela-categorias"></tbody>
+                </table>
+            </section>
         </div>
     </main>
 
     <script src="js/sessao.js"></script>
+    <script src="js/admin-categorias.js"></script>
     <script src="js/admin.js"></script>
 </body>
 </html>

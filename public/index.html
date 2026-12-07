@@ -25,10 +25,9 @@
         <section class="busca-filtros">
             <label for="busca" class="visualmente-oculto">Buscar estabelecimento por nome</label>
             <input type="text" id="busca" placeholder="Buscar estabelecimento por nome...">
-            <div class="filtros">
+            <!-- Os botões de cada categoria são criados por js/lista.js a partir da API (RF03, RF09) -->
+            <div class="filtros" role="group" aria-label="Filtrar por categoria">
                 <button type="button" data-categoria="" aria-pressed="true">Todos</button>
-                <button type="button" data-categoria="Comida Típica" aria-pressed="false">Comida Típica</button>
-                <button type="button" data-categoria="Frutos do Mar" aria-pressed="false">Frutos do Mar</button>
             </div>
         </section>
 

@@ -2,7 +2,7 @@
 // Os dados vêm da API (GET /api/estabelecimentos) e são exibidos com textContent.
 
 const campoBusca = document.getElementById('busca');
-const botoesFiltro = document.querySelectorAll('.filtros button');
+const areaFiltros = document.querySelector('.filtros');
 const areaLista = document.getElementById('lista');
 const areaMensagem = document.getElementById('mensagem');
 
@@ -75,7 +75,7 @@ async function carregarLista() {
 
 function escolherCategoria(botao) {
   categoriaAtual = botao.dataset.categoria;
-  botoesFiltro.forEach((outro) => {
+  areaFiltros.querySelectorAll('button').forEach((outro) => {
     outro.setAttribute('aria-pressed', String(outro === botao));
   });
   carregarLista();
@@ -86,8 +86,36 @@ campoBusca.addEventListener('input', () => {
   temporizadorDaBusca = setTimeout(carregarLista, ESPERA_DA_BUSCA_MS);
 });
 
-botoesFiltro.forEach((botao) => {
-  botao.addEventListener('click', () => escolherCategoria(botao));
+// Um só ouvinte para todos os botões, inclusive os criados depois.
+areaFiltros.addEventListener('click', (evento) => {
+  const botao = evento.target.closest('button');
+  if (botao) {
+    escolherCategoria(botao);
+  }
 });
 
+// RF09: cria um botão para cada categoria cadastrada (GET /api/categorias).
+// Se a API falhar, fica só o "Todos" e a lista continua funcionando.
+async function carregarCategorias() {
+  try {
+    const resposta = await fetch('/api/categorias');
+    if (!resposta.ok) {
+      throw new Error(`Resposta ${resposta.status}`);
+    }
+    const categorias = await resposta.json();
+    const botoes = categorias.map((categoria) => {
+      const botao = criarElemento('button', categoria.nome);
+      botao.type = 'button';
+      botao.dataset.categoria = categoria.nome;
+      botao.setAttribute('aria-pressed', String(categoria.nome === categoriaAtual));
+      return botao;
+    });
+    areaFiltros.querySelectorAll('button[data-categoria]:not([data-categoria=""])').forEach((b) => b.remove());
+    areaFiltros.append(...botoes);
+  } catch (erro) {
+    // Sem categorias, o filtro mostra só "Todos".
+  }
+}
+
+carregarCategorias();
 carregarLista();

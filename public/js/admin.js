@@ -125,6 +125,10 @@
       const lista = extrairListaEstabelecimentos(dados);
       renderizarTabela(lista);
       feedbackLista.textContent = '';
+      // RF09: a contagem de estabelecimentos por categoria muda junto.
+      if (window.CategoriasAdmin) {
+        await window.CategoriasAdmin.carregar();
+      }
     } catch (_) {
       feedbackLista.textContent = 'Erro de ligação ao carregar estabelecimentos.';
     }
