@@ -1,6 +1,6 @@
 // Consultas ao banco sobre estabelecimentos (o "Model" do MVC).
 // Todas usam parâmetros ($1, $2...): nunca montam SQL com texto digitado (RNF02).
-const { consultar } = require('../db');
+const db = require('../db');
 
 // A nota média não é guardada: é calculada a partir das avaliações.
 function converterNumero(valor) {
@@ -23,10 +23,15 @@ function escaparCuringas(texto) {
 // RF01 e RF02: lista os estabelecimentos, com busca opcional por parte do nome
 // (sem diferenciar maiúsculas e minúsculas) e filtro opcional por categoria.
 async function listar({ busca = '', categoria = '' } = {}) {
-  const resultado = await consultar(
+  const resultado = await db.consultar(
     `SELECT e.id,
             e.nome,
+            e.categoria_id,
             c.nome AS categoria,
+            e.endereco,
+            e.horario,
+            e.faixa_preco,
+            e.descricao,
             ROUND(AVG(a.nota), 1) AS media,
             COUNT(a.id) AS total_avaliacoes
        FROM estabelecimentos e
@@ -43,7 +48,7 @@ async function listar({ busca = '', categoria = '' } = {}) {
 
 // RF04: detalhes de um estabelecimento. Devolve null se o id não existe.
 async function buscarPorId(id) {
-  const detalhes = await consultar(
+  const detalhes = await db.consultar(
     `SELECT e.id,
             e.nome,
             e.descricao,
@@ -51,6 +56,7 @@ async function buscarPorId(id) {
             e.horario,
             e.faixa_preco,
             e.imagem,
+            e.categoria_id,
             c.nome AS categoria,
             ROUND(AVG(a.nota), 1) AS media,
             COUNT(a.id) AS total_avaliacoes
@@ -66,7 +72,7 @@ async function buscarPorId(id) {
   }
 
   // RNF07: nas avaliações aparece só o primeiro nome; o e-mail nunca sai do servidor.
-  const avaliacoes = await consultar(
+  const avaliacoes = await db.consultar(
     `SELECT a.id,
             a.nota,
             a.comentario,
@@ -82,4 +88,37 @@ async function buscarPorId(id) {
   return { ...formatarEstabelecimento(detalhes.rows[0]), avaliacoes: avaliacoes.rows };
 }
 
-module.exports = { listar, buscarPorId };
+const CAMPOS = 'id, nome, descricao, endereco, horario, faixa_preco, imagem, categoria_id';
+
+// RF08: cadastra um estabelecimento. Os dados já chegam validados pela rota.
+async function criar({ nome, categoriaId, endereco, horario, faixaPreco, descricao }) {
+  const resultado = await db.consultar(
+    `INSERT INTO estabelecimentos (nome, categoria_id, endereco, horario, faixa_preco, descricao)
+     VALUES ($1, $2, $3, $4, $5, $6)
+     RETURNING ${CAMPOS}`,
+    [nome, categoriaId, endereco, horario, faixaPreco, descricao || null]
+  );
+  return resultado.rows[0];
+}
+
+// RF08: altera um estabelecimento. Devolve null se o id não existe.
+async function atualizar(id, { nome, categoriaId, endereco, horario, faixaPreco, descricao }) {
+  const resultado = await db.consultar(
+    `UPDATE estabelecimentos
+        SET nome = $1, categoria_id = $2, endereco = $3,
+            horario = $4, faixa_preco = $5, descricao = $6
+      WHERE id = $7
+      RETURNING ${CAMPOS}`,
+    [nome, categoriaId, endereco, horario, faixaPreco, descricao || null, id]
+  );
+  return resultado.rows[0] || null;
+}
+
+// RF08: exclui um estabelecimento; as avaliações dele saem junto (ON DELETE CASCADE).
+// Devolve false se o id não existe.
+async function excluir(id) {
+  const resultado = await db.consultar('DELETE FROM estabelecimentos WHERE id = $1 RETURNING id', [id]);
+  return resultado.rows.length > 0;
+}
+
+module.exports = { listar, buscarPorId, criar, atualizar, excluir };
