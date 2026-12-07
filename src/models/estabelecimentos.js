@@ -47,7 +47,7 @@ async function listar({ busca = '', categoria = '' } = {}) {
 }
 
 // RF04: detalhes de um estabelecimento. Devolve null se o id não existe.
-async function buscarPorId(id) {
+async function buscarPorId(id, usuarioId = null) {
   const detalhes = await db.consultar(
     `SELECT e.id,
             e.nome,
@@ -77,12 +77,13 @@ async function buscarPorId(id) {
             a.nota,
             a.comentario,
             a.data,
+            COALESCE(a.usuario_id = $2::integer, false) AS pode_editar,
             split_part(u.nome, ' ', 1) AS autor
        FROM avaliacoes a
        JOIN usuarios u ON u.id = a.usuario_id
       WHERE a.estabelecimento_id = $1
       ORDER BY a.data DESC`,
-    [id]
+    [id, usuarioId]
   );
 
   return { ...formatarEstabelecimento(detalhes.rows[0]), avaliacoes: avaliacoes.rows };

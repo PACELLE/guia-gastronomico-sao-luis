@@ -26,12 +26,14 @@ router.get('/', async (req, res) => {
 
 // GET /api/estabelecimentos/:id  (RF04)
 router.get('/:id', async (req, res) => {
+  // A permissão em cada avaliação depende da sessão: não reutilizar cache entre usuários.
+  res.set('Cache-Control', 'no-store');
   try {
     // Só aceita número inteiro positivo; qualquer outro valor é "não encontrado".
     if (!/^[1-9]\d{0,8}$/.test(req.params.id)) {
       return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
     }
-    const estabelecimento = await modelo.buscarPorId(Number(req.params.id));
+    const estabelecimento = await modelo.buscarPorId(Number(req.params.id), req.session?.usuario?.id || null);
     if (!estabelecimento) {
       return res.status(404).json({ erro: 'Estabelecimento não encontrado' });
     }

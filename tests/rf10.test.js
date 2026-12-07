@@ -36,6 +36,15 @@ async function iniciar(t) {
     if (sql.startsWith('SELECT id FROM avaliacoes')) {
       return { rows: a && a.id === params[0] ? [{ id: a.id }] : [] };
     }
+    if (sql.includes('FROM estabelecimentos e')) {
+      return { rows: [{ id: 1, nome: 'Casa do Cuxá', media: '4.0', total_avaliacoes: '1' }] };
+    }
+    if (sql.includes('FROM avaliacoes a')) {
+      assert.match(sql, /COALESCE\(a.usuario_id = \$2::integer, false\) AS pode_editar/);
+      assert.equal(params[0], 1);
+      const { usuario_id, ...publica } = a;
+      return { rows: [{ ...publica, autor: 'Marina', pode_editar: params[1] === usuario_id }] };
+    }
     throw new Error('Consulta inesperada no teste');
   };
   const servidor = app.listen(0, '127.0.0.1');
@@ -128,4 +137,19 @@ test('RF10 DELETE: só o dono exclui, sem exceção para admin; repetir retorna 
   assert.deepEqual(await resposta.json(), { status: 'ok' });
   assert.equal(estado.avaliacao, null);
   assert.equal((await pedir('/api/avaliacoes/12', { method: 'DELETE', cookie })).status, 404);
+});
+
+test('RF10 detalhes: permissão acompanha a sessão e nunca o nome ou parâmetro do cliente', async t => {
+  const { pedir, entrar } = await iniciar(t);
+  for (const [email, permitido] of [[null, false], ['marina@exemplo.com', true], ['outro@exemplo.com', false], ['admin@exemplo.com', false]]) {
+    const cookie = email ? await entrar(email) : undefined;
+    const resposta = await pedir('/api/estabelecimentos/1?usuario_id=7', { cookie });
+    assert.equal(resposta.status, 200);
+    assert.equal(resposta.headers.get('cache-control'), 'no-store');
+    const avaliacao = (await resposta.json()).avaliacoes[0];
+    assert.equal(avaliacao.pode_editar, permitido);
+    assert.equal(avaliacao.autor, 'Marina');
+    assert.equal(avaliacao.usuario_id, undefined);
+    assert.equal(avaliacao.email, undefined);
+  }
 });
