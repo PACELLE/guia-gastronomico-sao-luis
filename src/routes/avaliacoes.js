@@ -46,4 +46,16 @@ router.put('/:id', async (req, res) => {
   }
 });
 
+router.delete('/:id', async (req, res) => {
+  if (!idValido(req.params.id)) {
+    return res.status(404).json({ erro: 'Avaliação não encontrada' });
+  }
+  try {
+    await modelo.excluir({ id: Number(req.params.id), usuarioId: req.session.usuario.id });
+    res.json({ status: 'ok' });
+  } catch (erro) {
+    responderErro(res, erro);
+  }
+});
+
 module.exports = router;

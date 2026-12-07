@@ -57,4 +57,12 @@ async function atualizar({ id, usuarioId, nota, comentario }) {
   return resultado.rows[0];
 }
 
-module.exports = { criar, atualizar };
+async function excluir({ id, usuarioId }) {
+  const resultado = await db.consultar(
+    'DELETE FROM avaliacoes WHERE id = $1 AND usuario_id = $2 RETURNING id',
+    [id, usuarioId]
+  );
+  if (!resultado.rows.length) await informarFalhaDeAutoria(id);
+}
+
+module.exports = { criar, atualizar, excluir };

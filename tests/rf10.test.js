@@ -27,6 +27,12 @@ async function iniciar(t) {
       const { usuario_id, ...publica } = a;
       return { rows: [publica] };
     }
+    if (sql.startsWith('DELETE FROM avaliacoes')) {
+      assert.match(sql, /WHERE id = \$1 AND usuario_id = \$2/);
+      if (!a || a.id !== params[0] || a.usuario_id !== params[1]) return { rows: [] };
+      estado.avaliacao = null; estado.escritas++;
+      return { rows: [{ id: a.id }] };
+    }
     if (sql.startsWith('SELECT id FROM avaliacoes')) {
       return { rows: a && a.id === params[0] ? [{ id: a.id }] : [] };
     }
@@ -95,4 +101,31 @@ test('RF10 PUT: valida dados, IDs e falha interna sem alterar avaliação', asyn
   const resposta = await pedir('/api/avaliacoes/12', { method: 'PUT', cookie, corpo: { nota: '5', comentario: 'Bom' } });
   assert.equal(resposta.status, 500);
   assert.deepEqual(await resposta.json(), { erro: 'Erro interno do servidor' });
+});
+
+test('RF10 DELETE: só o dono exclui, sem exceção para admin; repetir retorna 404', async t => {
+  const { estado, pedir, entrar } = await iniciar(t);
+  assert.equal((await pedir('/api/avaliacoes/12', { method: 'DELETE' })).status, 401);
+  for (const email of ['outro@exemplo.com', 'admin@exemplo.com']) {
+    const cookie = await entrar(email);
+    const resposta = await pedir('/api/avaliacoes/12', { method: 'DELETE', cookie, corpo: { usuario_id: 7 } });
+    assert.equal(resposta.status, 403);
+    assert.deepEqual(await resposta.json(), { erro: 'Acesso negado' });
+    assert.equal(estado.escritas, 0);
+  }
+  const cookie = await entrar('marina@exemplo.com');
+  for (const id of ['abc', '0', '-1', '1.5', '999']) {
+    assert.equal((await pedir(`/api/avaliacoes/${id}`, { method: 'DELETE', cookie })).status, 404);
+  }
+  estado.falhar = true;
+  let resposta = await pedir('/api/avaliacoes/12', { method: 'DELETE', cookie });
+  assert.equal(resposta.status, 500);
+  assert.deepEqual(await resposta.json(), { erro: 'Erro interno do servidor' });
+  assert.equal(estado.escritas, 0);
+  estado.falhar = false;
+  resposta = await pedir('/api/avaliacoes/12', { method: 'DELETE', cookie });
+  assert.equal(resposta.status, 200);
+  assert.deepEqual(await resposta.json(), { status: 'ok' });
+  assert.equal(estado.avaliacao, null);
+  assert.equal((await pedir('/api/avaliacoes/12', { method: 'DELETE', cookie })).status, 404);
 });
