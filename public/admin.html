@@ -37,37 +37,48 @@
                 <form id="form-estabelecimento" novalidate>
                     <input type="hidden" id="estabelecimento-id" name="id">
 
-                    <p>
-                        <label for="nome">Nome</label><br>
-                        <input type="text" id="nome" name="nome" required>
-                    </p>
+                    <!-- RNF04: cada erro aparece ao lado do seu campo, sem apagar o que foi digitado -->
+                    <div>
+                        <label for="nome">Nome</label>
+                        <input type="text" id="nome" name="nome" aria-describedby="erro-nome" required>
+                        <p id="erro-nome" class="erro-campo"></p>
+                    </div>
 
-                    <p>
-                        <label for="categoria_id">Categoria</label><br>
-                        <select id="categoria_id" name="categoria_id" required>
+                    <div>
+                        <label for="categoria_id">Categoria</label>
+                        <select id="categoria_id" name="categoria_id" aria-describedby="erro-categoria_id" required>
                             <option value="">Escolha uma categoria</option>
                         </select>
-                    </p>
+                        <p id="erro-categoria_id" class="erro-campo"></p>
+                    </div>
 
-                    <p>
-                        <label for="endereco">Endereço</label><br>
-                        <input type="text" id="endereco" name="endereco" required>
-                    </p>
+                    <div>
+                        <label for="endereco">Endereço</label>
+                        <input type="text" id="endereco" name="endereco" aria-describedby="erro-endereco" required>
+                        <p id="erro-endereco" class="erro-campo"></p>
+                    </div>
 
-                    <p>
-                        <label for="horario">Horário de Funcionamento</label><br>
-                        <input type="text" id="horario" name="horario" placeholder="Ex.: 11h às 23h" required>
-                    </p>
+                    <div>
+                        <label for="horario">Horário de Funcionamento</label>
+                        <input type="text" id="horario" name="horario" placeholder="Ex.: 11h às 23h" aria-describedby="erro-horario" required>
+                        <p id="erro-horario" class="erro-campo"></p>
+                    </div>
 
-                    <p>
-                        <label for="faixa_preco">Faixa de Preço</label><br>
-                        <input type="text" id="faixa_preco" name="faixa_preco" placeholder="Ex.: $$">
-                    </p>
+                    <div>
+                        <label for="faixa_preco">Faixa de Preço</label>
+                        <select id="faixa_preco" name="faixa_preco" aria-describedby="erro-faixa_preco" required>
+                            <option value="">Escolha a faixa de preço</option>
+                            <option value="$">Barato ($)</option>
+                            <option value="$$">Moderado ($$)</option>
+                            <option value="$$$">Caro ($$$)</option>
+                        </select>
+                        <p id="erro-faixa_preco" class="erro-campo"></p>
+                    </div>
 
-                    <p>
-                        <label for="descricao">Descrição</label><br>
+                    <div>
+                        <label for="descricao">Descrição (opcional)</label>
                         <textarea id="descricao" name="descricao" rows="3"></textarea>
-                    </p>
+                    </div>
 
                     <div class="acoes-card">
                         <button type="submit" id="btn-salvar">Salvar</button>
@@ -80,6 +91,8 @@
                 <h2 id="titulo-lista-admin">Estabelecimentos Cadastrados</h2>
                 <p id="feedback-lista" class="mensagem" role="status" aria-live="polite"></p>
 
+                <!-- Em telas estreitas a tabela rola dentro da caixa, sem rolar a página -->
+                <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de estabelecimentos cadastrados">
                 <table>
                     <thead>
                         <tr>
@@ -92,6 +105,7 @@
                     </thead>
                     <tbody id="corpo-tabela-estabelecimentos"></tbody>
                 </table>
+                </div>
             </section>
 
             <!-- RF09: gerenciar categorias (js/admin-categorias.js) -->
@@ -112,6 +126,7 @@
                     </div>
                 </form>
 
+                <div class="tabela-rolavel" tabindex="0" role="region" aria-label="Tabela de categorias">
                 <table>
                     <thead>
                         <tr>
@@ -122,6 +137,7 @@
                     </thead>
                     <tbody id="corpo-tabela-categorias"></tbody>
                 </table>
+                </div>
             </section>
         </div>
     </main>

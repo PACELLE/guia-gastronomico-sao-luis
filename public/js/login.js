@@ -21,10 +21,11 @@ document.addEventListener('DOMContentLoaded', () => {
     mensagem.textContent = 'Conta criada. Faça login.';
   }
 
-  // Aceita apenas retorno seguro para telas internas de detalhes/avaliação.
+  // Aceita apenas retorno seguro para telas internas: detalhes, avaliação ou área do administrador.
   const retorno = params.get('retorno');
   const destino =
-    retorno && /^(avaliar|estabelecimentos)\.html(\?id=[1-9]\d{0,8})?$/.test(retorno)
+    retorno &&
+    (/^(avaliar|estabelecimentos)\.html(\?id=[1-9]\d{0,8})?$/.test(retorno) || retorno === 'admin.html')
       ? retorno
       : 'index.html';
 

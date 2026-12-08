@@ -30,9 +30,44 @@
     painelAdmin.hidden = false;
   }
 
+  // RNF04: cada erro aparece ao lado do seu campo (parágrafo erro-<id do campo>).
+  const CAMPOS_OBRIGATORIOS = [campoNome, campoCategoria, campoEndereco, campoHorario, campoFaixa];
+
+  function mostrarErroCampo(campo, texto) {
+    const area = document.getElementById(`erro-${campo.id}`);
+    if (area) {
+      area.textContent = texto;
+    }
+    campo.setAttribute('aria-invalid', texto ? 'true' : 'false');
+  }
+
+  function limparErrosDosCampos() {
+    CAMPOS_OBRIGATORIOS.forEach((campo) => mostrarErroCampo(campo, ''));
+  }
+
+  // Confere os campos obrigatórios antes de enviar; devolve o primeiro campo com erro.
+  function validarFormulario() {
+    const mensagens = [
+      [campoNome, campoNome.value.trim() ? '' : 'Informe o nome'],
+      [campoCategoria, campoCategoria.value ? '' : 'Escolha uma categoria'],
+      [campoEndereco, campoEndereco.value.trim() ? '' : 'Informe o endereço'],
+      [campoHorario, campoHorario.value.trim() ? '' : 'Informe o horário'],
+      [campoFaixa, campoFaixa.value ? '' : 'Escolha a faixa de preço'],
+    ];
+    let primeiroComErro = null;
+    mensagens.forEach(([campo, texto]) => {
+      mostrarErroCampo(campo, texto);
+      if (texto && !primeiroComErro) {
+        primeiroComErro = campo;
+      }
+    });
+    return primeiroComErro;
+  }
+
   function limparFormulario() {
     campoId.value = '';
     form.reset();
+    limparErrosDosCampos();
     tituloForm.textContent = 'Cadastrar estabelecimento';
     btnCancelarEdicao.hidden = true;
   }
@@ -48,6 +83,7 @@
     tituloForm.textContent = 'Editar estabelecimento';
     btnCancelarEdicao.hidden = false;
     feedbackForm.textContent = '';
+    limparErrosDosCampos();
     campoNome.focus();
   }
 
@@ -90,11 +126,14 @@
       const btnEditar = document.createElement('button');
       btnEditar.type = 'button';
       btnEditar.textContent = 'Editar';
+      // O nome do estabelecimento no rótulo diz ao leitor de tela qual linha o botão altera.
+      btnEditar.setAttribute('aria-label', `Editar ${est.nome || 'estabelecimento'}`);
       btnEditar.addEventListener('click', () => preencherFormularioParaEdicao(est));
 
       const btnExcluir = document.createElement('button');
       btnExcluir.type = 'button';
       btnExcluir.textContent = 'Excluir';
+      btnExcluir.setAttribute('aria-label', `Excluir ${est.nome || 'estabelecimento'}`);
       btnExcluir.style.marginLeft = '8px';
       btnExcluir.addEventListener('click', () => excluirEstabelecimento(est));
 
@@ -112,7 +151,7 @@
   }
 
   async function carregarEstabelecimentos() {
-    feedbackLista.textContent = 'A carregar estabelecimentos...';
+    feedbackLista.textContent = 'Carregando estabelecimentos...';
     try {
       const resp = await fetch('/api/estabelecimentos', {
         credentials: 'same-origin',
@@ -130,7 +169,7 @@
         await window.CategoriasAdmin.carregar();
       }
     } catch (_) {
-      feedbackLista.textContent = 'Erro de ligação ao carregar estabelecimentos.';
+      feedbackLista.textContent = 'Erro de conexão ao carregar os estabelecimentos.';
     }
   }
 
@@ -165,7 +204,7 @@
       feedbackForm.textContent = 'Estabelecimento excluído com sucesso.';
       await carregarEstabelecimentos();
     } catch (_) {
-      feedbackForm.textContent = 'Erro de ligação ao excluir estabelecimento.';
+      feedbackForm.textContent = 'Erro de conexão ao excluir o estabelecimento.';
     }
   }
 
@@ -173,19 +212,18 @@
     evento.preventDefault();
     feedbackForm.textContent = '';
 
-    const endereco = campoEndereco.value.trim();
-    if (!endereco) {
-      feedbackForm.textContent = 'Informe o endereço';
-      campoEndereco.focus();
+    const primeiroComErro = validarFormulario();
+    if (primeiroComErro) {
+      primeiroComErro.focus();
       return;
     }
 
     const payload = {
       nome: campoNome.value.trim(),
       categoria_id: campoCategoria.value ? Number(campoCategoria.value) : null,
-      endereco,
+      endereco: campoEndereco.value.trim(),
       horario: campoHorario.value.trim(),
-      faixa_preco: campoFaixa.value.trim(),
+      faixa_preco: campoFaixa.value,
       descricao: campoDescricao.value.trim(),
     };
 
@@ -215,7 +253,15 @@
 
       const dados = await resp.json().catch(() => ({}));
       if (!resp.ok) {
-        feedbackForm.textContent = dados.erro || 'Não foi possível guardar o estabelecimento.';
+        // Erros de validação do servidor (400) vão para o campo certo; o resto, para o topo.
+        const errosPorCampo = dados.erros || {};
+        const camposComErro = CAMPOS_OBRIGATORIOS.filter((campo) => errosPorCampo[campo.id]);
+        if (camposComErro.length) {
+          camposComErro.forEach((campo) => mostrarErroCampo(campo, errosPorCampo[campo.id]));
+          camposComErro[0].focus();
+        } else {
+          feedbackForm.textContent = dados.erro || 'Não foi possível salvar o estabelecimento.';
+        }
         return;
       }
 
@@ -226,7 +272,7 @@
         : 'Estabelecimento cadastrado com sucesso.';
       await carregarEstabelecimentos();
     } catch (_) {
-      feedbackForm.textContent = 'Erro de ligação ao guardar o estabelecimento.';
+      feedbackForm.textContent = 'Erro de conexão ao salvar o estabelecimento.';
     }
   });
 
@@ -239,6 +285,13 @@
     const usuario = window.SessaoGuia
       ? await window.SessaoGuia.obterSessao(true)
       : null;
+
+    // RNF03: visitante sem login vai para o login e volta para cá depois de entrar;
+    // usuário logado sem perfil de administrador vê "Acesso negado".
+    if (window.SessaoGuia && !usuario) {
+      window.location.href = 'login.html?retorno=admin.html';
+      return;
+    }
 
     if (!window.SessaoGuia || !window.SessaoGuia.ehAdmin(usuario)) {
       mostrarAcessoNegado();
