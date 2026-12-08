@@ -17,7 +17,7 @@
   function mostrarAcessoNegado() {
     document.getElementById('painel-admin').hidden = true;
     document.getElementById('painel-acesso-negado').hidden = false;
-    document.getElementById('mensagem-acesso-negado').textContent = 'Acesso negado';
+    document.getElementById('mensagem-acesso-negado').textContent = 'Esta área é só para administradores. Entre com uma conta de administrador para gerenciar os estabelecimentos.';
   }
 
   function mostrarErroNome(texto) {

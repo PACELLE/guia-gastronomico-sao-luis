@@ -22,7 +22,7 @@
   function mostrarAcessoNegado() {
     painelAdmin.hidden = true;
     painelNegado.hidden = false;
-    msgNegado.textContent = 'Acesso negado';
+    msgNegado.textContent = 'Esta área é só para administradores. Entre com uma conta de administrador para gerenciar os estabelecimentos.';
   }
 
   function mostrarPainelAdmin() {
@@ -68,7 +68,7 @@
     campoId.value = '';
     form.reset();
     limparErrosDosCampos();
-    tituloForm.textContent = 'Cadastrar estabelecimento';
+    tituloForm.textContent = 'Cadastrar Estabelecimento';
     btnCancelarEdicao.hidden = true;
   }
 
@@ -80,7 +80,7 @@
     campoHorario.value = est.horario || '';
     campoFaixa.value = est.faixa_preco || '';
     campoDescricao.value = est.descricao || '';
-    tituloForm.textContent = 'Editar estabelecimento';
+    tituloForm.textContent = 'Editar Estabelecimento';
     btnCancelarEdicao.hidden = false;
     feedbackForm.textContent = '';
     limparErrosDosCampos();
