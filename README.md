@@ -13,7 +13,7 @@ Projeto da disciplina **Desenvolvimento de Sistemas Web (EECP0036)**, UFMA, turm
 | **S2 · sprint 2** | Servidor Express, banco PostgreSQL com dados de exemplo e os RFs essenciais **RF01, RF02 e RF04** funcionando. O filtro por categoria (RF03, importante) também já funciona. Relatório em [docs/sprint-2.md](docs/sprint-2.md) |
 | **S3 · sprint 3** | Cadastro (**RF05**), login e sessão (**RF06**) e avaliação (**RF07**) funcionando, além do logout (RF12, importante). São 6 de 8 RFs essenciais (mínimo da S3: 5). Relatório em [docs/sprint-3.md](docs/sprint-3.md) |
 
-Entrega final em andamento: administração de estabelecimentos (RF08) e categorias (RF09) já implementada. O backend de edição/exclusão da própria avaliação (RF10) está pronto; falta integrar a interface, conforme [docs/rf10.md](docs/rf10.md). Ver no mapa (RF13) e ordenar por nota (RF14) continuam pendentes.
+Entrega final em andamento: administração de estabelecimentos (RF08) e categorias (RF09) já implementada. Editar e remover a própria avaliação (RF10) funciona na tela de detalhes; veja [docs/rf10.md](docs/rf10.md). Ver no mapa (RF13) e ordenar por nota (RF14) continuam pendentes.
 
 ## Tecnologias
 
@@ -84,7 +84,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | Tela | Arquivo | RFs | Situação na S3 |
 |---|---|---|---|
 | Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03, RF12 | Funcionando; o topo mostra "Olá, nome" e "Sair" para quem está logado |
-| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF11 | Funcionando (a nota média e a lista de avaliações já aparecem) |
+| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF10, RF11 | Funcionando: nota média, avaliações e, na própria avaliação, "Editar" e "Remover" |
 | Login | `public/login.html` | RF06 | Funcionando (`public/js/login.js`) |
 | Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html?id=1` | RF07 | Funcionando (`public/js/avaliar.js`); exige login |
