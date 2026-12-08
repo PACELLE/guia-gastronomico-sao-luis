@@ -42,6 +42,7 @@ app.get('/api/saude', (req, res) => {
 
 // Rotas da API (uma por assunto, em src/routes/).
 app.use('/api/estabelecimentos', require('./routes/estabelecimentos'));
+app.use('/api/avaliacoes', require('./routes/avaliacoes'));
 app.use('/api/categorias', require('./routes/categorias'));
 app.use('/api/auth', require('./routes/auth'));
 app.use('/api/usuarios', require('./routes/usuarios'));

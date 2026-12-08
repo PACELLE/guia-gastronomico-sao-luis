@@ -35,4 +35,34 @@ async function criar({ usuarioId, estabelecimentoId, nota, comentario }) {
   }
 }
 
-module.exports = { criar };
+// A escrita sempre verifica o dono no próprio SQL. A consulta posterior apenas
+// distingue avaliação inexistente (404) de avaliação alheia (403), sem alterá-la.
+async function informarFalhaDeAutoria(id) {
+  const resultado = await db.consultar('SELECT id FROM avaliacoes WHERE id = $1', [id]);
+  const existe = resultado.rows.length > 0;
+  const erro = new Error(existe ? 'Acesso negado' : 'Avaliação não encontrada');
+  erro.codigo = existe ? 'ACESSO_NEGADO' : 'AVALIACAO_NAO_ENCONTRADA';
+  throw erro;
+}
+
+async function atualizar({ id, usuarioId, nota, comentario }) {
+  const resultado = await db.consultar(
+    `UPDATE avaliacoes
+        SET nota = $1, comentario = $2
+      WHERE id = $3 AND usuario_id = $4
+      RETURNING id, estabelecimento_id, nota, comentario, data`,
+    [nota, comentario, id, usuarioId]
+  );
+  if (!resultado.rows.length) await informarFalhaDeAutoria(id);
+  return resultado.rows[0];
+}
+
+async function excluir({ id, usuarioId }) {
+  const resultado = await db.consultar(
+    'DELETE FROM avaliacoes WHERE id = $1 AND usuario_id = $2 RETURNING id',
+    [id, usuarioId]
+  );
+  if (!resultado.rows.length) await informarFalhaDeAutoria(id);
+}
+
+module.exports = { criar, atualizar, excluir };

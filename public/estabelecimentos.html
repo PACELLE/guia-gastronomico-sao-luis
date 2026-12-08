@@ -1,6 +1,6 @@
 <!--
   Tela: Detalhes do Estabelecimento
-  RFs atendidos: RF04, RF11
+  RFs atendidos: RF04, RF10 (editar e remover a própria avaliação), RF11
   Abre com o id no endereço: estabelecimentos.html?id=1 (dados vindos da API, ver js/detalhes.js)
 -->
 <!DOCTYPE html>
@@ -45,6 +45,8 @@
             <section class="card card-avaliacoes" aria-labelledby="titulo-avaliacoes">
                 <h2 id="titulo-avaliacoes">Avaliações de Clientes</h2>
                 <p><strong>Nota Média:</strong> <span id="nota-media"></span></p>
+                <!-- Resultado de editar ou remover a própria avaliação (RF10) -->
+                <p id="mensagem-avaliacoes" class="mensagem" role="status"></p>
                 <div id="lista-avaliacoes"></div>
             </section>
         </div>

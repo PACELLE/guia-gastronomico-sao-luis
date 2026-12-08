@@ -272,6 +272,42 @@ main {
     font-size: 0.85rem;
 }
 
+/* RF10: botões "Editar" e "Remover" na própria avaliação e formulário de edição */
+.avaliacao-acoes {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+}
+
+.avaliacao-acoes button {
+    background-color: var(--cor-primaria);
+    color: var(--branco);
+    border: 1px solid var(--cor-primaria);
+    border-radius: 4px;
+    padding: 0.4rem 0.9rem;
+    font-family: inherit;
+    font-size: 0.9rem;
+    cursor: pointer;
+}
+
+.avaliacao-acoes button.botao-secundario {
+    background-color: var(--branco);
+    color: var(--cor-primaria);
+}
+
+.avaliacao-acoes button:disabled {
+    opacity: 0.6;
+    cursor: not-allowed;
+}
+
+.form-editar-avaliacao {
+    max-width: none;
+    margin: 0;
+    padding: 1rem;
+    gap: 0.75rem;
+}
+
 /* --- Formulários (Login / Cadastro / Avaliação) --- */
 form {
     background-color: var(--branco);

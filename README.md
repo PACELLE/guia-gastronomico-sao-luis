@@ -13,7 +13,7 @@ Projeto da disciplina **Desenvolvimento de Sistemas Web (EECP0036)**, UFMA, turm
 | **S2 · sprint 2** | Servidor Express, banco PostgreSQL com dados de exemplo e os RFs essenciais **RF01, RF02 e RF04** funcionando. O filtro por categoria (RF03, importante) também já funciona. Relatório em [docs/sprint-2.md](docs/sprint-2.md) |
 | **S3 · sprint 3** | Cadastro (**RF05**), login e sessão (**RF06**) e avaliação (**RF07**) funcionando, além do logout (RF12, importante). São 6 de 8 RFs essenciais (mínimo da S3: 5). Relatório em [docs/sprint-3.md](docs/sprint-3.md) |
 
-Ainda **não** funcionam (entram na entrega final): área do administrador (RF08), editar ou remover a própria avaliação (RF10), gerenciar categorias (RF09), ver no mapa (RF13) e ordenar por nota (RF14).
+Entrega final em andamento: administração de estabelecimentos (RF08) e categorias (RF09) já implementada. Editar e remover a própria avaliação (RF10) funciona na tela de detalhes; veja [docs/rf10.md](docs/rf10.md). Ver no mapa (RF13) e ordenar por nota (RF14) continuam pendentes.
 
 ## Tecnologias
 
@@ -67,6 +67,8 @@ Ainda **não** funcionam (entram na entrega final): área do administrador (RF08
 node --test "tests/*.test.js"
 ```
 O teste do login com o banco real é opcional e usa um banco separado, `guia_rf06_test`; veja [docs/rf06.md](docs/rf06.md).
+O RF10 também possui testes com PostgreSQL real. Para rodar a suíte completa com banco,
+use execução sequencial (`--test-concurrency=1`); instruções em [docs/rf10.md](docs/rf10.md).
 
 ### Para testar o login
 Crie uma conta pela tela de cadastro (http://localhost:3000/cadastro.html). Os usuários do `db/seed.sql` existem só para as avaliações de exemplo e não conseguem entrar.
@@ -82,7 +84,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | Tela | Arquivo | RFs | Situação na S3 |
 |---|---|---|---|
 | Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03, RF12 | Funcionando; o topo mostra "Olá, nome" e "Sair" para quem está logado |
-| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF11 | Funcionando (a nota média e a lista de avaliações já aparecem) |
+| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF10, RF11 | Funcionando: nota média, avaliações e, na própria avaliação, "Editar" e "Remover" |
 | Login | `public/login.html` | RF06 | Funcionando (`public/js/login.js`) |
 | Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html?id=1` | RF07 | Funcionando (`public/js/avaliar.js`); exige login |
@@ -98,6 +100,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 | `POST /api/auth/login` | Entra com `email` e `senha` (RF06). Sucesso: `200` com o usuário e cookie de sessão HttpOnly. Erro: `401` "E-mail ou senha incorretos" |
 | `GET /api/auth/sessao` | Devolve o usuário logado ou `null` |
 | `POST /api/auth/logout` | Encerra a sessão (RF12) |
+| `PUT /api/avaliacoes/:id` · `DELETE /api/avaliacoes/:id` | Edita nota/comentário ou exclui a própria avaliação (RF10). Sem login: `401`; avaliação alheia: `403`; inexistente: `404`; dados inválidos: `400` com `campos`. Nos detalhes, `pode_editar` informa quais avaliações pertencem à sessão. Contrato em [docs/rf10.md](docs/rf10.md) |
 | `POST /api/estabelecimentos/:id/avaliacoes` | Cria uma avaliação (RF07) com `nota` (1 a 5) e `comentario`. Sem login: `401`. Nota ou comentário inválidos: `400`. Segunda avaliação do mesmo lugar: `409` "Você já avaliou este estabelecimento." |
 | `POST /api/estabelecimentos` · `PUT /api/estabelecimentos/:id` · `DELETE /api/estabelecimentos/:id` | Cadastra, edita e exclui estabelecimentos (RF08), só administrador. Sem login: `401`; usuário comum: `403` "Acesso negado". Nome, `categoria_id`, endereço, horário e `faixa_preco` (`$`, `$$` ou `$$$`) são obrigatórios: faltando algum, `400` com `erro` (a primeira mensagem, por exemplo "Informe o endereço") e `erros` (uma mensagem por campo). Excluir apaga junto as avaliações do estabelecimento |
 | `GET /api/categorias` | Lista as categorias com `total_estabelecimentos` (RF09). Aberta a todos |
