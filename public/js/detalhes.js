@@ -213,6 +213,9 @@ function preencherDetalhes(estabelecimento) {
     estabelecimento.total_avaliacoes
   );
   document.getElementById('link-avaliar').href = `avaliar.html?id=${estabelecimento.id}`;
+  // RF13: o endereço vai como parâmetro de busca do Google Maps (codificado, nunca montado em HTML).
+  document.getElementById('link-mapa').href =
+    `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(estabelecimento.endereco)}`;
 
   listaAvaliacoes.replaceChildren(...estabelecimento.avaliacoes.map(criarAvaliacao));
 

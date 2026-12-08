@@ -1,6 +1,6 @@
 <!--
   Tela: Detalhes do Estabelecimento
-  RFs atendidos: RF04, RF10 (editar e remover a própria avaliação), RF11
+  RFs atendidos: RF04, RF10 (editar e remover a própria avaliação), RF11, RF13 (ver no mapa)
   Abre com o id no endereço: estabelecimentos.html?id=1 (dados vindos da API, ver js/detalhes.js)
 -->
 <!DOCTYPE html>
@@ -39,6 +39,8 @@
                 <div class="acoes-card">
                     <!-- Link navegável para a tela de avaliação -->
                     <a id="link-avaliar" href="avaliar.html">Avaliar Estabelecimento</a>
+                    <!-- RF13: abre o endereço no Google Maps, numa nova aba -->
+                    <a id="link-mapa" class="link-secundario" href="#" target="_blank" rel="noopener noreferrer">Ver no mapa<span class="visualmente-oculto"> (abre em nova aba)</span></a>
                 </div>
             </section>
 
