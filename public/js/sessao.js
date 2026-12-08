@@ -1,4 +1,6 @@
-// Gestão da sessão no cabeçalho e apoio ao controlo de acesso no front-end (RF06, RF08, RF12).
+// Cabeçalho conforme a sessão (RF06, RF08, RF12) e apoio ao controle de acesso no front-end.
+// Logado: "Início", "Área do administrador" (só admin), "Olá, <primeiro nome>" e "Sair".
+// Sem login: o menu fica como está no HTML (com "Entrar").
 (function () {
   let sessaoCache = null;
 
@@ -28,27 +30,58 @@
     return Boolean(usuario && usuario.perfil === 'admin');
   }
 
+  function criarLink(href, texto, id) {
+    const link = document.createElement('a');
+    link.href = href;
+    link.textContent = texto;
+    if (id) link.id = id;
+    return link;
+  }
+
+  // RF12: encerra a sessão no servidor e volta à página inicial, onde "Entrar" reaparece.
+  async function sair(botao, aviso) {
+    botao.disabled = true;
+    aviso.textContent = '';
+    try {
+      const resposta = await fetch('/api/auth/logout', {
+        method: 'POST',
+        credentials: 'same-origin',
+      });
+      if (!resposta.ok) throw new Error('Falha no logout');
+      sessaoCache = null;
+      window.location.href = 'index.html';
+    } catch (_) {
+      aviso.textContent = 'Não foi possível sair. Tente novamente.';
+      botao.disabled = false;
+    }
+  }
+
   async function inicializarSessaoUI() {
     const usuario = await obterSessao();
-    const areaSessao =
-      document.querySelector('[data-sessao]') ||
-      document.getElementById('area-sessao') ||
-      document.querySelector('header nav') ||
-      document.querySelector('header');
+    const nav = document.querySelector('header nav');
+    if (!nav || !usuario) return usuario;
 
-    if (!areaSessao) return usuario;
+    // RNF07: no topo aparece só o primeiro nome.
+    const primeiroNome = String(usuario.nome || '').trim().split(/\s+/)[0];
 
-    const existente = document.getElementById('link-admin-sessao');
-    if (existente) existente.remove();
-
+    const itens = [criarLink('index.html', 'Início')];
     if (ehAdmin(usuario)) {
-      const linkAdmin = document.createElement('a');
-      linkAdmin.id = 'link-admin-sessao';
-      linkAdmin.href = 'admin.html';
-      linkAdmin.textContent = 'Área do administrador';
-      linkAdmin.style.marginLeft = '12px';
-      areaSessao.appendChild(linkAdmin);
+      itens.push(criarLink('admin.html', 'Área do administrador', 'link-admin-sessao'));
     }
+
+    const saudacao = document.createElement('span');
+    saudacao.textContent = `Olá, ${primeiroNome}`;
+
+    const botaoSair = document.createElement('button');
+    botaoSair.type = 'button';
+    botaoSair.id = 'btn-sair';
+    botaoSair.textContent = 'Sair';
+
+    const aviso = document.createElement('span');
+    aviso.setAttribute('role', 'alert');
+
+    botaoSair.addEventListener('click', () => sair(botaoSair, aviso));
+    nav.replaceChildren(...itens, saudacao, botaoSair, aviso);
 
     return usuario;
   }
