@@ -5,12 +5,29 @@ const campoBusca = document.getElementById('busca');
 const areaFiltros = document.querySelector('.filtros');
 const areaLista = document.getElementById('lista');
 const areaMensagem = document.getElementById('mensagem');
+const campoOrdem = document.getElementById('ordem');
 
 const ESPERA_DA_BUSCA_MS = 250;
 
 let categoriaAtual = '';
 let numeroDaUltimaConsulta = 0;
 let temporizadorDaBusca;
+// Guarda a última lista recebida para reordenar sem consultar a API de novo (RF14).
+let ultimaLista = [];
+let ultimaEstavaFiltrando = false;
+
+// RF14: "Melhor avaliados" põe a maior média primeiro; quem não tem avaliação vai para o fim.
+// Em caso de empate, vale quem tem mais avaliações e depois o nome. A API já entrega por nome.
+function ordenar(lista) {
+  if (campoOrdem.value !== 'nota') {
+    return lista;
+  }
+  return [...lista].sort((a, b) => {
+    const mediaA = a.media === null ? -1 : a.media;
+    const mediaB = b.media === null ? -1 : b.media;
+    return mediaB - mediaA || b.total_avaliacoes - a.total_avaliacoes || a.nome.localeCompare(b.nome, 'pt-BR');
+  });
+}
 
 function criarCartao(estabelecimento) {
   const cartao = criarElemento('article', undefined, 'card');
@@ -28,7 +45,9 @@ function criarCartao(estabelecimento) {
 }
 
 function mostrarLista(lista, estaFiltrando) {
-  areaLista.replaceChildren(...lista.map(criarCartao));
+  ultimaLista = lista;
+  ultimaEstavaFiltrando = estaFiltrando;
+  areaLista.replaceChildren(...ordenar(lista).map(criarCartao));
   if (lista.length > 0) {
     areaMensagem.textContent = '';
   } else if (estaFiltrando) {
@@ -84,6 +103,10 @@ function escolherCategoria(botao) {
 campoBusca.addEventListener('input', () => {
   clearTimeout(temporizadorDaBusca);
   temporizadorDaBusca = setTimeout(carregarLista, ESPERA_DA_BUSCA_MS);
+});
+
+campoOrdem.addEventListener('change', () => {
+  mostrarLista(ultimaLista, ultimaEstavaFiltrando);
 });
 
 // Um só ouvinte para todos os botões, inclusive os criados depois.
