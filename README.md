@@ -12,8 +12,9 @@ Projeto da disciplina **Desenvolvimento de Sistemas Web (EECP0036)**, UFMA, turm
 | S1 · protótipo | 5 telas em HTML e CSS, sem JavaScript, com dados de exemplo fixos (commit `b4f0828`) |
 | **S2 · sprint 2** | Servidor Express, banco PostgreSQL com dados de exemplo e os RFs essenciais **RF01, RF02 e RF04** funcionando. O filtro por categoria (RF03, importante) também já funciona. Relatório em [docs/sprint-2.md](docs/sprint-2.md) |
 | **S3 · sprint 3** | Cadastro (**RF05**), login e sessão (**RF06**) e avaliação (**RF07**) funcionando, além do logout (RF12, importante). São 6 de 8 RFs essenciais (mínimo da S3: 5). Relatório em [docs/sprint-3.md](docs/sprint-3.md) |
+| **Entrega final · v1.0** | Os 8 RFs essenciais funcionando, com a área do administrador (**RF08**) e editar ou remover a própria avaliação (**RF10**). Também os importantes RF03, RF09, RF11 e RF12 e os desejáveis RF13 (ver no mapa) e RF14 (ordenar por nota). Marcada com a tag `v1.0`. Relatório com capturas e o PRD final em [docs/entregas/final-relatorio.pdf](docs/entregas/final-relatorio.pdf) |
 
-Entrega final em andamento: administração de estabelecimentos (RF08) e categorias (RF09) já implementada. Editar e remover a própria avaliação (RF10) funciona na tela de detalhes; veja [docs/rf10.md](docs/rf10.md). Ver no mapa (RF13) e ordenar por nota (RF14) continuam pendentes.
+Os 14 RFs do [PRD](docs/PRD.md) estão implementados. O PRD final, com o histórico de mudanças, está em [docs/PRD.md](docs/PRD.md). Os PDFs enviados em cada entrega ficam em `docs/entregas/`.
 
 ## Tecnologias
 
@@ -73,6 +74,13 @@ use execução sequencial (`--test-concurrency=1`); instruções em [docs/rf10.m
 ### Para testar o login
 Crie uma conta pela tela de cadastro (http://localhost:3000/cadastro.html). Os usuários do `db/seed.sql` existem só para as avaliações de exemplo e não conseguem entrar.
 
+### Para testar a área do administrador
+O cadastro cria só usuários comuns. Para ter um administrador, preencha no `.env` as linhas `ADMIN_EMAIL`, `ADMIN_SENHA` (mínimo 6 caracteres) e `ADMIN_NOME` e rode:
+```
+node db/criar-admin.js
+```
+Use um e-mail que ainda não exista: `admin@exemplo.com` já está nos dados de exemplo e o script recusa e-mails repetidos. Depois, entre pelo login e abra http://localhost:3000/admin.html (o link "Área do administrador" aparece no topo para quem é administrador).
+
 ### Se o `npm` for bloqueado no PowerShell
 Em alguns computadores com Windows aparece "a execução de scripts foi desabilitada neste sistema". Use `npm.cmd` no lugar de `npm` (por exemplo, `npm.cmd install` e `npm.cmd run dev`). Não é preciso mudar nenhuma configuração do sistema.
 
@@ -81,14 +89,14 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 
 ## Telas
 
-| Tela | Arquivo | RFs | Situação na S3 |
+| Tela | Arquivo | RFs | Situação na versão final |
 |---|---|---|---|
-| Página inicial (lista, busca e filtro) | `public/index.html` | RF01, RF02, RF03, RF12 | Funcionando; o topo mostra "Olá, nome" e "Sair" para quem está logado |
-| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF10, RF11 | Funcionando: nota média, avaliações e, na própria avaliação, "Editar" e "Remover" |
+| Página inicial (lista, busca, filtro e ordenação) | `public/index.html` | RF01, RF02, RF03, RF09, RF11, RF12, RF14 | Funcionando; o topo mostra "Olá, nome" e "Sair" para quem está logado; "Ordenar por: Melhor avaliados" põe a maior nota primeiro |
+| Detalhes do estabelecimento | `public/estabelecimentos.html?id=1` | RF04, RF10, RF11, RF13 | Funcionando: nota média, avaliações, "Ver no mapa" (Google Maps em nova aba) e, na própria avaliação, "Editar" e "Remover" |
 | Login | `public/login.html` | RF06 | Funcionando (`public/js/login.js`) |
 | Cadastro | `public/cadastro.html` | RF05 | Funcionando (`public/js/cadastro.js`) |
 | Avaliar | `public/avaliar.html?id=1` | RF07 | Funcionando (`public/js/avaliar.js`); exige login |
-| Área do administrador | `public/admin.html` | RF08, RF09 | Estabelecimentos (`public/js/admin.js`) e categorias (`public/js/admin-categorias.js`); só para perfil admin |
+| Área do administrador | `public/admin.html` | RF08, RF09 | Estabelecimentos (`public/js/admin.js`) e categorias (`public/js/admin-categorias.js`). Visitante sem login vai para o login; usuário comum vê "Acesso negado" (RNF03) |
 
 ## API
 
@@ -111,7 +119,7 @@ Em alguns computadores com Windows aparece "a execução de scripts foi desabili
 
 ```
 public/        páginas HTML, CSS e JavaScript do navegador
-  js/          lista.js (RF01-03), detalhes.js (RF04), cadastro.js (RF05), login.js e sessao.js (RF06, RF12), avaliar.js (RF07), admin.js e admin-categorias.js (RF08, RF09), formatar.js
+  js/          lista.js (RF01-03, RF14), detalhes.js (RF04, RF10, RF11, RF13), cadastro.js (RF05), login.js e sessao.js (RF06, RF12), avaliar.js (RF07), admin.js e admin-categorias.js (RF08, RF09), formatar.js
 src/
   server.js    servidor Express
   db.js        conexão com o PostgreSQL
@@ -161,4 +169,5 @@ Responsáveis por cada RF: veja o plano de sprints na seção 10 do [PRD](docs/P
 - **Claude (Anthropic)** foi usado no PRD v2 (rascunho), no relatório e nas correções de acessibilidade da S1.
 - **Claude (Anthropic)**, na S2: escreveu o servidor Express, o script do banco (`schema.sql`, `seed.sql`), as rotas da API e o JavaScript das telas de RF01, RF02 e RF04.
 - Na S3: **Codex (OpenAI)** revisou o back-end do RF06 (veja [docs/rf06.md](docs/rf06.md)); **Claude (Anthropic)** juntou ao `main` os ramos do RF05 e do RF07, resolvendo o conflito em `src/models/usuarios.js` e `src/server.js`, rodou os testes, testou os RFs no navegador e redigiu o relatório. RF05 e RF07 foram escritos pelos integrantes sem IA.
+- Na entrega final: **Codex (OpenAI)** auxiliou o RF10 (veja [docs/rf10.md](docs/rf10.md)); RF08, RF09, RF11 e RF12 foram escritos pelos integrantes sem IA. **Claude (Anthropic)** fez correção de erros e melhorias no código (redirecionamento do visitante na área do admin, erros ao lado dos campos e faixa de preço em lista no formulário do admin, textos em português do Brasil), implementou o RF13 e o RF14, rodou os testes e redigiu o PRD final, este README e o relatório.
 - A equipe executou o sistema, testou cada RF pelo critério de aceite do PRD, conferiu os dados e as regras no pgAdmin e tirou os prints do relatório. Cada integrante explica no pitch a parte em que trabalhou.

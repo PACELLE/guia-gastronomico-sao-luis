@@ -1,4 +1,6 @@
-# PRD v2: Guia Gastronômico de São Luís
+# PRD final: Guia Gastronômico de São Luís
+
+Versão final, da entrega final (tag `v1.0`). Parte do PRD v2 e registra na seção 12 o que mudou até aqui.
 
 UFMA · CCET · Engenharia da Computação · Desenvolvimento de Sistemas Web (EECP0036) · Turma 24N12 · 2026.2 · Prof. Renan Sousa Freire
 
@@ -111,7 +113,7 @@ Os 3 fluxos centrais (1, 2 e 4) estão desenhados abaixo; o fluxo 2 também apar
 
 **Fluxo 3 · Editar a própria avaliação:** Detalhes → na própria avaliação, "Editar" → mudar nota ou comentário → "Salvar" → a avaliação e a média são atualizadas. "Remover" pede confirmação antes de apagar.
 
-**Fluxo 4 · Administrador cadastra um estabelecimento:** Login como administrador → "Gerenciar" → "Novo estabelecimento" → preencher nome, categoria, endereço, horário, faixa de preço e descrição → "Salvar" → volta à lista do administrador com o novo item. Campo obrigatório vazio: a tela mostra a mensagem ao lado do campo e não salva.
+**Fluxo 4 · Administrador cadastra um estabelecimento:** Login como administrador → link "Área do administrador" no topo → no quadro "Cadastrar Estabelecimento", preencher nome, categoria, endereço, horário, faixa de preço e descrição (opcional) → "Salvar" → o novo item aparece na tabela "Estabelecimentos Cadastrados". Campo obrigatório vazio: a tela mostra a mensagem ao lado do campo e não salva.
 
 ![Fluxo 4: administrador cadastra um estabelecimento](fluxos/fluxo-4-admin.svg)
 
@@ -165,9 +167,10 @@ docs/          PRD, relatórios das sprints e diagramas
 | `GET /api/auth/sessao` | Diz quem está logado (ou `null`) | Todos |
 | `POST /api/estabelecimentos/:id/avaliacoes` | Cria avaliação | Usuário logado |
 | `PUT /api/avaliacoes/:id` · `DELETE /api/avaliacoes/:id` | Edita ou remove avaliação | Dono da avaliação |
+| `GET /api/categorias` | Lista as categorias (filtro da página inicial) | Todos |
 | `POST`, `PUT`, `DELETE /api/estabelecimentos` e `/api/categorias` | Gerencia o catálogo | Administrador |
 
-**Publicação.** Para o "link funcionando" das sprints, o sistema será publicado num serviço com plano gratuito que rode Node.js e PostgreSQL (por exemplo, Render). Para desenvolver, cada integrante roda o servidor e o banco no próprio computador, seguindo o passo a passo do README.
+**Publicação.** O sistema não foi publicado on-line: cada integrante roda o servidor e o banco no próprio computador, seguindo o passo a passo do README. Publicar num serviço com plano gratuito que rode Node.js e PostgreSQL (por exemplo, Render) continua possível sem mudar o código, porque a configuração vem do `.env`.
 
 ## 10. Plano de sprints
 
@@ -179,6 +182,16 @@ docs/          PRD, relatórios das sprints e diagramas
 | S2 · 3 essenciais (mínimo 2) | RF01, RF02, RF04 (+ servidor Express, tabelas do banco e dados de exemplo) | RF01: Pedro Augusto e João · RF02: Pacelle Henrique e Victor Cabral · RF04: Tereza Clarice e Rhaynon |
 | S3 · 6 essenciais acumulados (mínimo 5) | RF05, RF06, RF07 | RF05: Pedro Augusto e Tereza Clarice · RF06: João e Pacelle Henrique · RF07: Victor Cabral e Rhaynon |
 | Entrega final · 8 essenciais | RF08, RF10 (+ RF03, RF09, RF11 e RF12; RF13 e RF14 se der) | RF08: Pacelle Henrique e Pedro Augusto · RF10: Tereza Clarice e João · RF03 e RF11: Victor Cabral e Rhaynon · RF09 e RF12: Pedro Augusto e Tereza Clarice |
+
+**Resultado das sprints** (conforme os commits do repositório):
+
+| Entrega | Essenciais funcionando | Quem fez |
+|---|---|---|
+| S2 | RF01, RF02, RF04: **3 de 8** (mínimo 2) | João Gabriel (servidor, banco e API de lista e busca), Pedro Augusto (lista, busca e filtro na tela), Tereza Clarice (API e tela de detalhes) |
+| S3 | + RF05, RF06, RF07: **6 de 8** (mínimo 5) | Tereza Clarice e Pedro Augusto (RF05), João Gabriel e Pacelle Henrique (RF06), Victor Cabral (RF07), Rhaynon Carvalho (integração dos ramos, testes e relatório) |
+| Entrega final | + RF08, RF10: **8 de 8** (100%) | Pacelle Henrique e Pedro Augusto (RF08, RF09), João Gabriel e Pedro Augusto (RF10), Pedro Augusto (RF11, RF12), Rhaynon Carvalho (RF13, RF14, ajustes, testes e documentação) |
+
+Todos os RFs importantes (RF03, RF09, RF11, RF12) e desejáveis (RF13, RF14) também foram entregues.
 
 ## 11. Riscos e dependências
 
@@ -215,8 +228,9 @@ Os responsáveis por cada RF estão no plano de sprints (seção 10), com dois n
 |---|---|
 | v1 | Mapeamento de funcionalidades, entidades e regras de negócio; 8 RFs com prioridade Alta ou Média; 5 RNFs só com nome; diagrama de classes; diagrama de sequência do fluxo de avaliação; escolha de tecnologias; fluxo de uso em 8 passos. |
 | v2 | Estrutura de 12 seções da disciplina. RFs: de 8 para 14 (+RF09 gerenciar categorias, separado do RF08; +RF10 editar e remover a própria avaliação; +RF11 nota média; +RF12 logout; +RF13 ver no mapa; +RF14 ordenar por nota). Prioridades convertidas para essencial, importante e desejável, com critério de aceite em todos os RFs. RNFs: de 5 para 9, todos mensuráveis (+RNF06 acessibilidade, +RNF07 privacidade, +RNF08 segurança básica, +RNF09 desempenho). Nova regra de negócio: uma avaliação por usuário por estabelecimento. Novas seções: visão e personas, objetivos e métricas, escopo, histórias de usuário, fluxos, dados, arquitetura com justificativa, plano de sprints e riscos. Tecnologias definidas: ficaram só HTML/CSS/JS puro e Node.js com Express (a v1 marcava também Vue.js e Python). Diagrama de sequência corrigido (anexo A). Ajustes depois do protótipo (S1): senha mínima de 6 caracteres com campo de confirmação e comentário obrigatório na avaliação, como nas telas entregues. |
+| Final (v1.0) | Todos os 14 RFs implementados. Rotas de login e sessão em `/api/auth/login`, `/api/auth/logout` e `/api/auth/sessao`; edição e remoção da avaliação em `PUT` e `DELETE /api/avaliacoes/:id`. Contas de administrador criadas pelo script `db/criar-admin.js` (o cadastro cria só usuários comuns). Área do administrador numa tela própria (`admin.html`), com estabelecimentos e categorias; visitante sem login vai para o login e usuário comum vê "Acesso negado" (RNF03). Erros de formulário ao lado de cada campo em todas as telas (RNF04). Categoria com nome repetido também é recusada ("Categoria já cadastrada"). Seção 10 ganhou o resultado real das sprints. O sistema roda localmente e não foi publicado on-line (seção 9). |
 
-**Uso de IA:** Claude (Anthropic) foi usado para redigir o rascunho desta v2 a partir do documento v1 e dos materiais da disciplina. A equipe revisou e ajustou o texto, as prioridades e o plano de sprints.
+**Uso de IA:** Claude (Anthropic) foi usado para redigir o rascunho da v2 a partir do documento v1 e dos materiais da disciplina, e para atualizar esta versão final a partir do código entregue. A equipe revisou e ajustou o texto, as prioridades e o plano de sprints. O uso de IA no código de cada entrega está nos relatórios das sprints e no README.
 
 ## Anexo A · Diagrama de sequência corrigido (fluxo de avaliação)
 
