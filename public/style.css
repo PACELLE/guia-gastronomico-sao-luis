@@ -244,6 +244,79 @@ main {
 /* --- Tela de detalhes --- */
 .acoes-card {
     margin-top: 1.5rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+/* RF13: "Ver no mapa" com aparência secundária ao lado de "Avaliar" */
+.card a.link-secundario {
+    background-color: var(--branco);
+    color: var(--cor-primaria);
+    border: 1px solid var(--cor-primaria);
+}
+
+/* Tabelas da área do administrador (RF08, RF09) */
+.tabela-rolavel {
+    overflow-x: auto;
+    margin-top: 1rem;
+}
+
+.tabela-rolavel table {
+    width: 100%;
+    border-collapse: collapse;
+    font-size: 0.95rem;
+}
+
+.tabela-rolavel th,
+.tabela-rolavel td {
+    text-align: left;
+    padding: 0.5rem;
+    border-bottom: 1px solid #dddddd;
+    vertical-align: top;
+}
+
+.tabela-rolavel th {
+    color: var(--cor-primaria);
+}
+
+.tabela-rolavel td button {
+    padding: 0.35rem 0.75rem;
+    border: 1px solid var(--cor-primaria);
+    border-radius: 4px;
+    background-color: var(--branco);
+    color: var(--cor-primaria);
+    font-family: inherit;
+    font-weight: bold;
+    cursor: pointer;
+    margin-bottom: 0.25rem;
+}
+
+.tabela-rolavel td button:hover {
+    background-color: var(--cor-primaria);
+    color: var(--branco);
+}
+
+/* RF14: lista "Ordenar por" da página inicial */
+.ordenacao {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ordenacao label {
+    font-weight: bold;
+    font-size: 0.9rem;
+    white-space: nowrap;
+}
+
+.ordenacao select {
+    padding: 0.5rem;
+    border: 1px solid #ccc;
+    border-radius: 4px;
+    font-family: inherit;
+    font-size: 0.95rem;
+    background-color: var(--branco);
 }
 
 .card-avaliacoes {
@@ -445,11 +518,12 @@ form button:disabled {
 
     .busca-filtros {
         flex-direction: row;
+        flex-wrap: wrap;
         align-items: center;
     }
 
     .busca-filtros input {
-        flex: 1;
+        flex: 1 1 18rem;
     }
 
     .lista-estabelecimentos {
